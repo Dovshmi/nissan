@@ -247,6 +247,73 @@
 #pocket .mini-window[data-tool="notes"] #saveNote{padding:10px;background:#bba3fa16;border-color:#bba3fa45;color:#e0d0ff;font-weight:600}
 @media(max-width:700px){#pocket .mini-scene:not(.excel-layout)>.mini-window[data-tool="notes"]{width:min(90%,425px)}#pocket .mini-scene:not(.excel-layout)>.mini-window[data-tool="ports"],#pocket .mini-scene:not(.excel-layout)>.mini-window[data-tool="mac"]{width:min(88%,365px)}#pocket .mini-window[data-tool="notes"] .note-editor{min-height:160px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#pocket .await-track i{animation:none!important}}
+
+/* V10.3 — shared fixed-size Mini shell for Commands and Subnet.
+   Results fit the available content area, never resize the outer window. */
+#pocket .mini-scene:not(.excel-layout)>.mini-window:is([data-tool="commands"],[data-tool="subnet"]){
+  width:clamp(265px,43%,365px);
+  height:min(380px,calc(100% - 78px));
+  max-height:calc(100% - 78px);
+  min-height:0;
+  box-sizing:border-box;
+  overflow:hidden;
+  bottom:38px;
+}
+#pocket .mini-window:is([data-tool="commands"],[data-tool="subnet"]) .mini-content{
+  flex:1 1 0;min-height:0;max-height:none;overflow:hidden;
+  display:flex;flex-direction:column;gap:7px;padding:10px 11px;
+}
+#pocket .mini-window:is([data-tool="commands"],[data-tool="subnet"]) .mini-title,
+#pocket .mini-window:is([data-tool="commands"],[data-tool="subnet"]) .mini-tools,
+#pocket .mini-window:is([data-tool="commands"],[data-tool="subnet"]) .mini-footer{flex:0 0 auto}
+#pocket .mini-window[data-tool="commands"] #miniResults{
+  flex:1 1 0;height:auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;
+  align-content:start;gap:7px;scrollbar-gutter:stable;
+}
+#pocket .mini-window[data-tool="commands"] #miniResults>.mini-command{
+  flex:0 0 auto;min-height:53px;box-sizing:border-box;
+}
+#pocket .mini-window[data-tool="commands"] #miniResults:has(.mini-command:only-child) .mini-command{
+  min-height:66px;flex:0 0 auto;
+}
+#pocket .mini-window[data-tool="commands"] #miniCmdCount{flex:0 0 auto}
+#pocket .mini-window[data-tool="subnet"] .subnet-input-row{flex:0 0 auto;min-height:32px}
+#pocket .mini-window[data-tool="subnet"] #miniCalcResult{
+  flex:1 1 0;min-height:0;max-height:none;overflow:auto;scrollbar-width:thin;
+  display:flex;flex-direction:column;
+}
+#pocket .mini-window[data-tool="subnet"] #miniCalcResult>.pocket-await{
+  flex:1 1 auto;min-height:80px;max-height:none;
+}
+#pocket .mini-window[data-tool="subnet"] .mini-calc-grid{
+  flex:1 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(5,minmax(32px,1fr));gap:4px;min-height:0;
+}
+#pocket .mini-window[data-tool="subnet"] .mini-calc-grid>div{
+  box-sizing:border-box;min-height:32px;min-width:0;padding:5px 7px;
+  display:flex;flex-direction:column;justify-content:center;gap:3px;
+}
+#pocket .mini-window[data-tool="subnet"] .mini-calc-grid small{
+  font-size:9px;line-height:1.15;margin:0;color:#aebbd0;overflow-wrap:anywhere;
+}
+#pocket .mini-window[data-tool="subnet"] .mini-calc-grid b{
+  font-size:10.5px;line-height:1.25;font-variant-numeric:tabular-nums;
+  direction:ltr;overflow-wrap:anywhere;color:#ede5fb;
+}
+#pocket .mini-window[data-tool="subnet"] .mini-calc-grid>div:nth-child(3) b{font-size:10px}
+@media(max-width:700px){
+  #pocket .mini-scene:not(.excel-layout)>.mini-window:is([data-tool="commands"],[data-tool="subnet"]){
+    width:min(88%,365px);height:min(380px,calc(100% - 74px));max-height:calc(100% - 74px)
+  }
+  #pocket .mini-window[data-tool="subnet"] .mini-calc-grid>div{padding:4px 5px}
+}
+@media(max-height:750px) and (min-width:701px){
+  #pocket .mini-window:is([data-tool="commands"],[data-tool="subnet"]) .mini-content{padding:7px 9px;gap:5px}
+  #pocket .mini-window:is([data-tool="commands"],[data-tool="subnet"]) .mini-title{padding:7px 10px;min-height:32px}
+  #pocket .mini-window:is([data-tool="commands"],[data-tool="subnet"]) .mini-tools{padding:5px 8px;gap:4px}
+  #pocket .mini-window:is([data-tool="commands"],[data-tool="subnet"]) .mini-footer{padding:5px 9px}
+  #pocket .mini-window[data-tool="subnet"] .mini-calc-grid>div{padding:4px 5px}
+}
 </style></head>
 <body><div class="shell">
 <header class="top"><div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>מרכז טכנולוגי לעסקים</div><div class="spacer"></div><span class="meta">INITIATIVES / 2026</span><button id="full" aria-label="מסך מלא">⛶ מסך מלא</button></header>
