@@ -733,6 +733,72 @@
 #rewardApp:has(#rewardTeam:not([hidden])) .bs-status button{font-size:11px}
 @media(max-width:760px){#rewardApp #rewardTeam{padding:10px;gap:8px}#rewardApp #rewardTeam #bsTeamTabs button{font-size:12px;padding:6px 7px;min-height:32px}#rewardApp #rewardTeam .bs-kpis .bs-card small{font-size:12px}#rewardApp #rewardTeam .b15-spot{padding:6px;gap:5px}#rewardApp #rewardTeam .b15-spot-icon{width:24px;height:24px}#rewardApp #rewardTeam .b15-spot-icon svg{width:16px;height:16px}#rewardApp #rewardTeam .b15-spot small{font-size:10px}#rewardApp #rewardTeam .b15-spot b{font-size:13px}#rewardApp #rewardTeam .bs-row,#rewardApp #rewardTeam .bs-tablehead{grid-template-columns:minmax(67px,.9fr) minmax(48px,1fr) minmax(48px,1fr) 48px;gap:5px;font-size:11px;padding:6px 4px}#rewardApp #rewardTeam .b15-value b{font-size:12px}#rewardApp #rewardTeam .b15-icon{width:15px;height:15px}#rewardApp #rewardTeam #rewardInsightBox{grid-template-columns:32px minmax(0,1fr);gap:8px;padding:10px}#rewardApp #rewardTeam #rewardInsightBox>.b15-insight-icon{width:32px;height:32px}#rewardApp #rewardTeam #rewardInsightBox>.b151-insight-result{grid-column:2;border-inline-start:0;padding-inline-start:0}#rewardApp #rewardTeam #rewardInsightBox #rewardInsight{font-size:16px}#rewardApp #rewardTeam #rewardInsightBox #rewardInsightText{font-size:13px}}
 
+
+/* V16 — cinematic opening, scoped to opening only. Brand symbol reference:
+   https://www.bezeq.co.il/info/logo/ ; white image from CompaniesLogo.
+   Inline vector is an approximate offline fallback, not the original brand asset. */
+.opening .opening-content{z-index:2}
+.opening .v16-brand{display:flex;align-items:center;gap:11px;width:max-content;margin-bottom:clamp(16px,2.7vh,30px);color:#fff}
+.opening .v16-brand-mark{position:relative;width:clamp(34px,3.6vw,52px);aspect-ratio:869/1000;display:grid;place-items:center;flex:none;filter:drop-shadow(0 0 12px #7fceff35)}
+.opening .v16-brand-mark svg,.opening .v16-brand-mark img{grid-area:1/1;width:100%;height:100%;object-fit:contain;display:block}
+.opening .v16-brand-mark [hidden]{display:none!important}
+.opening .v16-brand-word{font-size:clamp(28px,3.2vw,43px);font-weight:800;letter-spacing:-.07em;line-height:1}
+.opening .v16-brand-word span{color:#8fdcff}
+.opening .v16-brand>i{display:block;width:clamp(32px,5vw,76px);height:1px;background:linear-gradient(270deg,#91d6ff90,transparent);transform-origin:right}
+.opening .v16-atmosphere{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.opening .v16-halo{position:absolute;left:-10%;top:-28%;width:76%;height:110%;background:radial-gradient(ellipse,#72b9e52a,transparent 65%);opacity:.65;mix-blend-mode:screen}
+.opening .v16-grid{position:absolute;left:0;bottom:0;width:65%;height:28%;background:linear-gradient(#b9e8ff12 1px,transparent 1px),linear-gradient(90deg,#b9e8ff12 1px,transparent 1px);background-size:38px 38px;transform:perspective(240px) rotateX(44deg);transform-origin:bottom;mask-image:linear-gradient(to top,#000,transparent);opacity:.6}
+.opening .v16-frame{position:absolute;inset:20px;border:1px solid #b7e1ff0e;border-radius:3px}
+.opening .v16-corner{position:absolute;inset:20px;pointer-events:none;z-index:1}
+.opening .v16-corner i{position:absolute;width:19px;height:19px;border-color:#8ed5ff69;border-style:solid;border-width:0}
+.opening .v16-corner i:nth-child(1){top:0;left:0;border-top-width:1px;border-left-width:1px}
+.opening .v16-corner i:nth-child(2){top:0;right:0;border-top-width:1px;border-right-width:1px}
+.opening .v16-corner i:nth-child(3){bottom:0;left:0;border-bottom-width:1px;border-left-width:1px}
+.opening .v16-corner i:nth-child(4){bottom:0;right:0;border-bottom-width:1px;border-right-width:1px}
+.opening .v16-dust i{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);background:#b3e5ff;border-radius:50%;box-shadow:0 0 9px #92dbff;opacity:.2}
+.opening .v16-title-rule{height:3px;width:clamp(100px,16vw,230px);margin-top:17px;background:#7dbfe91a;border-radius:3px;position:relative;overflow:hidden}
+.opening .v16-title-rule i{display:block;height:100%;width:100%;background:linear-gradient(270deg,#d2f0ff,#5eb9f0 70%,#5eb9f000);transform-origin:right;border-radius:3px}
+.opening .lead{margin-top:15px}
+.opening.active .v16-brand{animation:v16Brand .9s .32s var(--ease) both}
+.opening.active .v16-brand>i{animation:v16Rule .85s .9s var(--ease) both}
+.opening.active .cityscape svg{animation:v16Camera 6.8s cubic-bezier(.17,.69,.23,1) both;transform-origin:24% 55%}
+.opening.active .window{animation:v16Window 1s var(--ease) both;animation-delay:calc(.2s + var(--d)*1.25)}
+.opening.active .trace{animation:trace 2.8s .6s var(--ease) both}
+.opening.active .network-lines path{animation:trace 3.5s 1.1s var(--ease) both}
+.opening.active .scanline{animation:v16Sweep 2.4s .55s ease-out both}
+.opening.active .v16-halo{animation:v16Halo 5.6s ease-out both}
+.opening.active .v16-grid,.opening.active .v16-frame,.opening.active .v16-corner{animation:v16Fade 1.6s .3s both}
+.opening.active .v16-dust i{animation:v16Dust 4.8s var(--delay) ease-in-out both}
+.opening.active .eyebrow{animation:rise .75s .72s var(--ease) both}
+.opening.active .title-mask>span{animation:v16Title 1.12s var(--ease) both}
+.opening.active .title-mask:nth-child(1)>span{animation-delay:.88s}
+.opening.active .title-mask:nth-child(2)>span{animation-delay:1.13s}
+.opening.active .title-mask:nth-child(3)>span{animation-delay:1.38s}
+.opening.active .v16-title-rule i{animation:v16Rule 1.05s 1.85s var(--ease) both}
+.opening.active .lead{animation:rise .85s 1.95s var(--ease) both}
+.opening.active .opening-pills span:nth-child(1){animation-delay:2.25s}
+.opening.active .opening-pills span:nth-child(2){animation-delay:2.42s}
+.opening.active .opening-pills span:nth-child(3){animation-delay:2.59s}
+.opening.active .opening-pills span:nth-child(4){animation-delay:2.76s}
+.opening.active .opening-continue{animation:rise .85s 3.05s var(--ease) both}
+.opening.active .opening-caption{animation:rise 1s 2.5s both}
+@keyframes v16Brand{from{opacity:0;transform:translateY(-12px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes v16Camera{from{opacity:.35;transform:scale(1.13) translate(-.8%,1%)}to{opacity:1;transform:scale(1.025) translate(0,0)}}
+@keyframes v16Window{from{opacity:.06}65%{opacity:.85}to{opacity:revert-layer}}
+/* preserve the original per-window brightness through the final frame */
+.opening.active .window{animation-name:v16WindowSafe}
+@keyframes v16WindowSafe{from{filter:brightness(.15)}65%{filter:brightness(1.3)}to{filter:brightness(1)}}
+@keyframes v16Sweep{0%{opacity:0;transform:translateX(-100%)}35%{opacity:.65}100%{opacity:0;transform:translateX(100%)}}
+@keyframes v16Halo{from{opacity:0;transform:translate(-8%,5%) scale(.8)}to{opacity:.65;transform:none}}
+@keyframes v16Fade{from{opacity:0}to{opacity:1}}
+@keyframes v16Dust{0%{opacity:0;transform:translateY(10px)}40%{opacity:.6}100%{opacity:.17;transform:translateY(-8px)}}
+@keyframes v16Title{from{opacity:0;transform:translateY(108%) scale(.985);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes v16Rule{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+@media(max-height:820px) and (min-width:761px){.opening .opening-content{padding-block:6px}.opening h1{font-size:clamp(48px, min(7.6vw,11.3vh),106px)}.opening .v16-brand{margin-bottom:14px}.opening .opening-pills{margin-top:18px}.opening .opening-continue{margin-top:17px}.opening .v16-title-rule{margin-top:12px}}
+@media(max-width:760px){.opening .v16-brand{margin-bottom:13px}.opening .v16-brand-mark{width:31px}.opening .v16-brand-word{font-size:30px}.opening .v16-frame,.opening .v16-corner{inset:10px}.opening .v16-title-rule{margin-top:12px}.opening .v16-grid{display:none}.opening .v16-dust{opacity:.5}.opening .opening-caption{bottom:14px}}
+@media(prefers-reduced-motion:reduce){.opening.active *,.opening.active *:before,.opening.active *:after{animation:none!important;transition:none!important}.opening .scanline{display:none}.opening .v16-title-rule i{transform:none}.opening .v16-dust i{opacity:.16}}
+@media print{.opening *{animation:none!important;transition:none!important}.opening .scanline{display:none}}
+
 </style></head>
 <body><div class="shell">
 <header class="top"><div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>מרכז טכנולוגי לעסקים</div><div class="spacer"></div><span class="meta">INITIATIVES / 2026</span><button id="full" aria-label="מסך מלא">⛶ מסך מלא</button></header>
@@ -750,10 +816,10 @@
 <path d="M110 280L455 210 650 288M110 280V690M455 210V481M85 525L435 481 669 526" stroke="#9ed9ff" stroke-opacity=".7" stroke-width="1.5" fill="none" class="trace"/>
 </g><g fill="#0b1824"><path d="M0 744L80 693 135 742 207 720 285 766 380 731 478 774 600 713 710 751 830 708 980 758 1440 700V810H0Z"/></g>
 <g class="network-lines" fill="none" stroke="#85d6fa" stroke-width="1.2" opacity=".65"><path d="M42 610L168 610 255 485 465 485 570 363 770 363"/><path d="M0 730L190 730 338 648 506 648 635 550 840 550"/><circle cx="255" cy="485" r="5" fill="#a1e6ff"/><circle cx="570" cy="363" r="5" fill="#a1e6ff"/><circle cx="338" cy="648" r="4" fill="#a1e6ff"/></g></svg></div>
-<div class="cinema-shade"></div><div class="scanline" aria-hidden="true"></div>
-<div class="opening-content"><div class="eyebrow">חדשנות מתוך העבודה היומיומית <span class="opening-index">2026 / 01</span></div><h1><span class="title-mask"><span>יוזמות</span></span><span class="title-mask"><span>מרכז טכנולוגי</span></span><span class="title-mask"><span>לעסקים<span class="title-period">.</span></span></span></h1><p class="lead">ארבעה פתרונות. דרך חדשה ללמוד, לעבוד, לשתף ידע ולהתקדם.</p>
+<div class="cinema-shade"></div><div class="v16-atmosphere" aria-hidden="true"><div class="v16-halo"></div><div class="v16-grid"></div><div class="v16-frame"></div><div class="v16-dust"><i style="--x:5%;--y:11%;--delay:0s;--size:3px"></i><i style="--x:42%;--y:30%;--delay:0.25s;--size:2px"></i><i style="--x:79%;--y:49%;--delay:0.5s;--size:2px"></i><i style="--x:21%;--y:68%;--delay:0.75s;--size:2px"></i><i style="--x:58%;--y:87%;--delay:1s;--size:3px"></i><i style="--x:0%;--y:15%;--delay:1.25s;--size:2px"></i><i style="--x:37%;--y:34%;--delay:0s;--size:2px"></i><i style="--x:74%;--y:53%;--delay:0.25s;--size:2px"></i><i style="--x:16%;--y:72%;--delay:0.5s;--size:3px"></i><i style="--x:53%;--y:0%;--delay:0.75s;--size:2px"></i><i style="--x:90%;--y:19%;--delay:1s;--size:2px"></i><i style="--x:32%;--y:38%;--delay:1.25s;--size:2px"></i><i style="--x:69%;--y:57%;--delay:0s;--size:3px"></i><i style="--x:11%;--y:76%;--delay:0.25s;--size:2px"></i><i style="--x:48%;--y:4%;--delay:0.5s;--size:2px"></i></div></div><div class="scanline" aria-hidden="true"></div>
+<div class="opening-content"><div class="v16-brand" aria-label="בזק"><div class="v16-brand-mark" aria-hidden="true"><svg viewBox="0 0 869 1000" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M0 230C0 128 251 0 489 0C676 0 802 84 802 242C802 332 746 400 680 477C793 544 869 630 869 725C869 884 644 1000 401 1000C237 1000 81 955 27 898C-38 831 62 708 69 540C77 409 0 323 0 230Z M410 216C357 216 318 252 318 302C318 361 355 378 383 408C393 419 398 430 398 449V527C398 552 382 572 355 596C330 619 316 642 316 671C316 717 357 754 410 754C463 754 503 717 503 671C503 630 483 610 455 585C432 564 422 548 422 524V446C422 424 436 405 461 383C488 359 505 337 505 300C505 251 462 216 410 216Z"/></svg><img alt="" src="https://companieslogo.com/img/orig/BEZQ.TA.D-65c24016.png?download=true&amp;t=1720244491" referrerpolicy="no-referrer" onload="this.previousElementSibling.hidden=true" onerror="this.hidden=true" width="869" height="1000"></div><div class="v16-brand-word">בזק<span>.</span></div><i aria-hidden="true"></i></div><div class="eyebrow">חדשנות מתוך העבודה היומיומית <span class="opening-index">2026 / 01</span></div><h1><span class="title-mask"><span>יוזמות</span></span><span class="title-mask"><span>מרכז טכנולוגי</span></span><span class="title-mask"><span>לעסקים<span class="title-period">.</span></span></span></h1><div class="v16-title-rule" aria-hidden="true"><i></i></div><p class="lead">ארבעה פתרונות. דרך חדשה ללמוד, לעבוד, לשתף ידע ולהתקדם.</p>
 <div class="opening-pills"><span style="--p:var(--blue)"><i>01</i>פיתוח מקצועי</span><span style="--p:var(--purple)"><i>02</i>התייעלות תפעולית</span><span style="--p:var(--green)"><i>03</i>שיתוף ידע</span><span style="--p:var(--amber)"><i>04</i>ביצועים ותגמול</span></div><div class="opening-continue"><button class="hero-cta" data-go="1">הכירו את היוזמות ←</button><span class="small">ניווט חופשי בין השקפים</span></div></div>
-<div class="opening-caption"><span>01 / INNOVATION</span><span>המחשה אדריכלית · לא תצלום המבנה</span></div>
+<div class="v16-corner" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="opening-caption"><span>01 / INNOVATION</span><span>המחשה אדריכלית · לא תצלום המבנה</span></div>
 </section>
 <section class="slide" data-accent="blue" aria-label="סקירת יוזמות"><div class="headerline"><div><div class="eyebrow">01 / סקירה</div><h2>מפת היוזמות</h2><p class="lead">כל פתרון נולד מצורך מעשי בעבודה במרכז.</p></div><span class="meta">4 INITIATIVES</span></div>
 <div class="tablewrap"><table class="initiative-table"><thead><tr><th>שם היוזמה</th><th>עובדים יוזמים</th><th>למה?</th><th>יתרונות על הקיים</th><th></th></tr></thead><tbody>
