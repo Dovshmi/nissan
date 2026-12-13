@@ -1,4 +1,4 @@
-/* V25 — Nissan training portal: local, fictional data; reference-driven role workflows. */
+/* V26 — Nissan training portal: local, fictional data; reference-driven role workflows. */
 let trToken=0,trRole='agent',trView='home',trCourse='IPVPN',trFilter='pending',trSelected='vpn',trKnowledgeFilter='open',trTeam=-1,trEmployeeQuery='',trWeekOffset=0,trNotice='',trManual=false;
 const trRoles={agent:{name:'נציג הכשרה',initial:'נ',icon:'user',label:'מסלול למידה אישי'},knowledge:{name:'מתמיע ידע',initial:'מ',icon:'book',label:'בקשות, הדרכות ותכנים'},scheduler:{name:'מתאם משמרות',initial:'ת',icon:'calendar',label:'שיבוץ ותיאום מול הסידור'},manager:{name:'אחמ״ש',initial:'א',icon:'chart',label:'בקרה וניהול הכשרות'}};
 const trProducts=[['גיבוי סלולרי','phone'],['קמעונאי','cart'],['IPVPN','network'],['BIZNET','globe'],['תמסורת מטרו','layers']];
@@ -183,7 +183,7 @@ function trRender(role=trRole,view=trView){
  tr$('trainApp').dataset.role=role;
  const feedback=tr$('trFeedback');if(feedback){const f=trState.feedback;if(f&&feedback.dataset.event!==String(f.id)){feedback.dataset.event=String(f.id);feedback.innerHTML=trFeedbackMarkup(f);feedback.hidden=false;feedback.classList.remove('tr-feedback-enter');void feedback.offsetWidth;feedback.classList.add('tr-feedback-enter')}else if(!f){feedback.hidden=true;feedback.dataset.event=''}}
 }
-function trSwitch(role){trState.feedback=null;trState.requestModal=false;trNotice='';trState.checked=false;trRole=role;trView={agent:'home',knowledge:'work',scheduler:'assign',manager:'overview'}[role];if(role==='scheduler')trFilter='pending';trRender()}
+function trSwitch(role,view){trState.feedback=null;trState.requestModal=false;trNotice='';trState.checked=false;trRole=role;trView=view||{agent:'home',knowledge:'work',scheduler:'assign',manager:'overview'}[role];if(role==='scheduler')trFilter='pending';trRender()}
 function trAct(a,v=''){
  const r=trFind(v);trNotice='';
  if(['nav','course','lesson','material','selectReq','filter','team','exam','knowledgeFilter'].includes(a))trState.feedback=null;
@@ -227,22 +227,22 @@ function cancelTrain(){trToken++;hidePointer('tpointer');if(tr$('tplay'))tr$('tp
 function trReset(){trResetData();tr$('trainApp').dataset.chapter='0';trRender();line('ttimeline',0);tr$('tstep').textContent='מסלול הכשרה אחד · ארבעה תפקידים';}
 function trTarget(a,v){return Array.from(document.querySelectorAll('#trainApp [data-tr-act]')).find(e=>e.dataset.trAct===a&&(v===undefined||e.dataset.trVal===v))}
 async function runTraining(){
- cancelTrain();trReset();let token=trToken;const ok=()=>token===trToken&&current===2;const wait=async ms=>{await sleep(ms);return ok()};
+ cancelTrain();trReset();let token=trToken;const ok=()=>token===trToken&&current===4;const wait=async ms=>{await sleep(ms);return ok()};
  const stage=(n,msg)=>{line('ttimeline',n);tr$('tstep').textContent=msg;tr$('trainApp').dataset.chapter=String(n)};
  const click=async(a,v)=>{const el=trTarget(a,v);if(!el)throw Error('Missing demo control: '+a+' '+v);const area=tr$('trContent');if(area.contains(el)&&area.scrollHeight>area.clientHeight){let r=area.getBoundingClientRect(),t=el.getBoundingClientRect();if(t.bottom>r.bottom-8)area.scrollTop+=t.bottom-r.bottom+15;else if(t.top<r.top+8)area.scrollTop-=r.top-t.top+15;await sleep(150)}if(!await point('tpointer',el,ok))return false;trAct(a,v||'');return ok()};
- const role=async(name)=>{if(!await point('tpointer',document.querySelector('[data-tr-role="'+name+'"]'),ok))return false;trSwitch(name);return wait(1150)};
+ const role=async(name,view)=>{if(!await point('tpointer',document.querySelector('[data-tr-role="'+name+'"]'),ok))return false;trSwitch(name,view);return wait(1150)};
  tr$('tplay').textContent='■ עצור הדגמה';
  stage(1,'נציג בהכשרה · נותרה הסמכת IPVPN אחת ומבחן עד רמה 1');if(!await wait(2300)||!await click('course','IPVPN')||!await wait(550)||!await click('material','')||!await wait(850)||!await click('read','IPVPN')||!await wait(1000))return;
  stage(2,'השלמת פריט אחרון · הסמכת IPVPN הושלמה · נותר מבחן רמה 1');if(!await click('lesson','2')||!await click('material','')||!await wait(650)||!await click('read','IPVPN')||!await wait(1200)||!await click('nav','home')||!await wait(650))return;
  stage(3,'כל ההסמכות הושלמו · בקשת מבחן רמה 1, ללא שינוי הרמה הנוכחית');if(!await click('exam','')||!await wait(1100)||!await click('examRequest','')||!await wait(1300))return;
  stage(4,'מתמיע ידע · בקשת המבחן החדשה נכנסת לתור ומועברת לשיבוץ');if(!await role('knowledge')||!await wait(2530)||!await click('selectReq','level1')||!await click('process','level1')||!await wait(1955)||!await click('forward','level1')||!await wait(2760))return;
- stage(5,'מתאם משמרות · בדיקת זמינות הנציג והמדריך למבחן');if(!await role('scheduler')||!await wait(1800)||!await click('importShifts','')||!await wait(1800)||!await click('selectReq','level1')||!await click('checkSlot','level1')||!await wait(3910))return;
- stage(6,'תיאום מבחן · 16/12 בשעה 11:00 · חלון משותף של 60 דקות');if(!await click('schedule','level1')||!await wait(2990)||!await click('publish','')||!await wait(1800))return;
- stage(7,'אחמ״ש · תמונת מצב מעודכנת: פחות פערים, נציג נוסף ממתין למבחן');if(!await role('manager')||!await wait(6000)||!await click('team','0')||!await wait(3220)||!await click('nav','overview')||!await wait(1800))return;
- stage(8,'אחמ״ש · בקרה על השלבים וניהול בעלי תפקידים');if(!await click('nav','funnel')||!await wait(4200)||!await click('nav','overview')||!await wait(2600)||!await click('nav','people')||!await wait(2300))return;
+ stage(5,'מתאם משמרות · בדיקת זמינות הנציג והמדריך למבחן');if(!await role('scheduler')||!await wait(1800)||!await click('importShifts','')||!await wait(1800)||!await click('checkSlot','level1')||!await wait(3910))return;
+ stage(6,'תיאום מבחן · 16/12 בשעה 11:00 · חלון משותף של 60 דקות');if(!await click('schedule','level1')||!await wait(2990))return;
+ stage(7,'אחמ״ש · תמונת מצב מעודכנת: פחות פערים, נציג נוסף ממתין למבחן');if(!await role('manager')||!await wait(6000)||!await click('team','0')||!await wait(3220))return;
+ stage(8,'אחמ״ש · בקרה על השלבים וניהול בעלי תפקידים');if(!await click('nav','funnel')||!await wait(4200)||!await click('nav','people')||!await wait(2300))return;
  const input=tr$('trEmployeeSearch');if(input){if(!await point('tpointer',input,ok))return;input.value='';for(const ch of 'עובד הדגמה'){if(!ok())return;input.value+=ch;await sleep(55)}}
  if(!await click('searchPerson','')||!await wait(1800)||!await click('addPerson','נציג הכשרה')||!await wait(2300))return;
- stage(9,'סגירת מעגל · המבחן מופיע ביומן ובאזור האישי של הנציג');if(!await role('knowledge')||!await wait(2500)||!await click('nav','calendar')||!await wait(4500)||!await role('agent')||!await wait(3500)||!await click('nav','mytraining')||!await wait(5290))return;
+ stage(9,'סגירת מעגל · המבחן מופיע ביומן ובאזור האישי של הנציג');if(!await role('knowledge','calendar')||!await wait(4500)||!await role('agent','mytraining')||!await wait(5290))return;
  hidePointer('tpointer');tr$('tstep').textContent='✓ מלמידה עצמאית ועד זימון למבחן · ארבעה תפקידים, תהליך אחד';tr$('tplay').textContent='▷ הפעל שוב';
 }
 function startTraining(){return runTraining().catch(e=>{console.error('Training demo:',e);cancelTrain();tr$('tstep').textContent='ניתן להפעיל מחדש או להמשיך ידנית'})}
