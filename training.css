@@ -681,3 +681,72 @@
 #trainApp .tr-document:has(.tr-lesson-visual) p{margin:4px 0 7px;font-size:12px;line-height:1.45}
 @media(max-height:850px) and (min-width:1001px){#trainApp .tr-lesson-visual{padding:5px 8px;margin:6px 0}#trainApp .tr-lesson-visual>svg{max-height:115px}#trainApp .tv-heading{margin-bottom:3px}#trainApp .tr-lesson-visual figcaption{margin-top:3px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){#trainApp .tv-packet,#trainApp .tv-check-step,#trainApp .tv-radio-wave{animation:none!important}}
+
+/* V28 — presentation-fit layout; the course illustration stays readable and actions stay close. */
+#trainApp .tr-screen{min-height:0}
+#trainApp .tr-compact-course-head{display:flex;align-items:center;gap:13px;padding:10px 14px;margin-bottom:10px;border-radius:12px;background:linear-gradient(115deg,#19354a,#182638);border:1px solid #72cfff32}
+#trainApp .tr-compact-course-head>.tr-courseicon{width:42px;height:42px}
+#trainApp .tr-compact-course-name{flex:1;min-width:0}
+#trainApp .tr-compact-course-name small{display:block;font-size:10px;color:#a3bacc}
+#trainApp .tr-compact-course-name h3{font-size:23px;margin:2px 0;line-height:1.1}
+#trainApp .tr-compact-course-name>span{display:block;font-size:11px;color:#a4bdd0}
+#trainApp .tr-compact-progress{width:clamp(115px,23%,250px);display:grid;gap:7px}
+#trainApp .tr-compact-progress>div{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#trainApp .tr-compact-progress strong{font-size:23px;color:#a5e2ff}
+#trainApp .tr-compact-progress small{font-size:10px;color:#b1c6d8}
+#trainApp .tr-compact-course-head>.tr-btn{margin-inline-start:9px}
+#trainApp .tr-course-fit{grid-template-columns:minmax(0,.84fr) minmax(0,1.35fr);gap:10px;align-items:start}
+#trainApp .tr-course-fit .tr-panel{margin:0}
+#trainApp .tr-course-fit .tr-panel-title{min-height:39px;padding:8px 12px}
+#trainApp .tr-course-fit .tr-lesson-topic{min-height:49px;padding:8px 10px}
+#trainApp .tr-course-fit .tr-lesson-topic b{font-size:13px}
+#trainApp .tr-course-fit .tr-lesson-topic small{margin-top:3px}
+#trainApp .tr-course-fit .tr-related{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px}
+#trainApp .tr-course-fit .tr-related-label{grid-column:1/-1;padding:1px 3px}
+#trainApp .tr-course-fit .tr-related-row{padding:7px 5px;gap:5px;justify-content:center}
+#trainApp .tr-course-fit .tr-related-row>span:nth-child(2){flex:0 1 auto}
+#trainApp .tr-course-fit .tr-related-row small,#trainApp .tr-course-fit .tr-related-row>.tr-icon{display:none}
+#trainApp .tr-course-fit .tr-related-row>.tr-catalog-icon{width:25px;height:25px}
+#trainApp .tr-material-fit{display:flex;flex-direction:column}
+#trainApp .tr-material-title{display:flex;align-items:center;gap:9px;min-width:0}
+#trainApp .tr-material-title>div{min-width:0}
+#trainApp .tr-material-title strong{display:block;font-size:15px}
+#trainApp .tr-material-title small{display:block;font-size:11px;color:#9fb4c8;margin-top:3px}
+#trainApp .tr-material-title .tr-pdf-icon{width:34px;height:34px;border-radius:7px;font-size:10px}
+#trainApp .tr-material-fit .tr-document{margin:9px 10px;padding:10px;min-height:0}
+#trainApp .tr-material-fit .tr-document p{font-size:13px;line-height:1.45;margin:0 0 7px}
+#trainApp .tr-material-fit .tr-document>small{font-size:10px;line-height:1.35}
+#trainApp .tr-material-fit .tr-lesson-visual{margin:5px 0 6px;padding:7px 9px}
+#trainApp .tr-material-fit .tr-lesson-visual>svg{max-height:148px}
+#trainApp .tr-material-fit .tr-lesson-visual figcaption{font-size:11px;margin-top:4px}
+#trainApp .tr-material-fit .tr-read-row{padding:8px 12px;gap:9px;background:#172b3b}
+#trainApp .tr-read-copy{flex:1;min-width:0}
+#trainApp .tr-read-copy b{display:block;font-size:12px;color:#dceaf6}
+#trainApp .tr-read-copy small{display:block;font-size:10px;color:#9fb7cb;margin-top:3px}
+#trainApp .tr-material-fit .tr-read-row>.tr-btn{min-width:92px;min-height:34px}
+#trainApp .tr-material-fit .tr-document-placeholder{margin:9px 10px;min-height:100px}
+@media(min-width:761px){
+#trainApp[data-view=course] .tr-main{padding:12px 15px}
+#trainApp[data-view=course] .tr-feedback{min-height:34px;padding:5px 12px}
+#trainApp[data-view=course] .tr-feedback-icon{height:24px;width:24px}
+}
+@media(min-width:761px) and (max-height:900px){
+#trainApp .tr-compact-course-head{padding:7px 11px;margin-bottom:8px;gap:9px}
+#trainApp .tr-compact-course-head>.tr-courseicon{width:35px;height:35px}
+#trainApp .tr-compact-course-name h3{font-size:20px}
+#trainApp .tr-course-fit .tr-lesson-topic{min-height:44px;padding:6px 8px}
+#trainApp .tr-course-fit .tr-panel-title{min-height:34px;padding:6px 9px}
+#trainApp .tr-material-fit .tr-document{margin:6px 8px;padding:8px}
+#trainApp .tr-material-fit .tr-document p{font-size:12px}
+#trainApp .tr-material-fit .tr-lesson-visual>svg{max-height:125px}
+#trainApp .tr-material-fit .tr-lesson-visual figcaption{font-size:10px}
+#trainApp .tr-material-fit .tr-read-row{padding:6px 9px}
+}
+@media(max-width:760px){
+#trainApp .tr-compact-course-head{flex-wrap:wrap;gap:8px}
+#trainApp .tr-compact-course-name{flex:1}
+#trainApp .tr-compact-progress{width:auto;flex:1 0 50%}
+#trainApp .tr-compact-course-head>.tr-btn{margin:0}
+#trainApp .tr-course-fit{grid-template-columns:1fr}
+#trainApp .tr-material-fit .tr-lesson-visual>svg{max-height:none}
+}

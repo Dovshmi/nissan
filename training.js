@@ -155,12 +155,14 @@ function trLearner(){
  if(trView==='course'){
   const c=trCatalog[trCourse],idx=trState.lessonIndex,lesson=c.lessons[idx],progress=trCourseProgress(trCourse),done=(trState.lessons[trCourse]||[]).includes(idx),preview=c.stage===1;
   const topics=c.lessons.map(([n,type,time],i)=>'<button class="tr-topic tr-lesson-topic '+(i===idx?'selected':'')+'" data-tr-act="lesson" data-tr-val="'+i+'"><span class="tr-topic-symbol">'+trIcon((trState.lessons[trCourse]||[]).includes(i)?'check':type.includes('PDF')?'file':'book')+'</span><div><b>'+n+'</b><small>'+type+' · '+time+'</small></div>'+trPill((trState.lessons[trCourse]||[]).includes(i)?'הושלם':i===idx?'נבחר':'ללמידה',(trState.lessons[trCourse]||[]).includes(i)?'ok':'blue')+'</button>').join('');
-  return trHeader(trCourse,preview?'שלב 2 · תצוגה מקדימה':'שלב 1 · מוצרי ליבה',trBtn('חזרה למסלול','nav','home','','arrow'))
-   +'<div class="tr-course-banner"><span class="tr-courseicon">'+trIcon(c.icon)+'</span><div><b>'+trCourse+'</b><small>'+c.lessons.length+' פריטי לימוד · '+c.minutes+' דקות · '+c.level+'</small></div><div class="tr-course-progress-box"><strong>'+progress+'%</strong>'+trBar(progress)+'<small>'+(trState.lessons[trCourse]||[]).length+' מתוך '+c.lessons.length+' פריטים</small></div></div>'
-   +'<div class="tr-columns tr-course-cols">'+'<div class="tr-course-side">'+trPanel('תוכנית הקורס',topics)+trRelatedCourses()+'</div>'+trPanel(lesson[0],'<div class="tr-pdf tr-material-header"><span class="tr-pdf-icon">'+(lesson[1].includes('PDF')?'PDF':trIcon('book'))+'</span><div><b>'+lesson[0]+'</b><small>'+lesson[1]+' · '+lesson[2]+' · תוכן המחשה</small></div>'+trBtn(trState.lesson?'סגור תצוגה':'פתח חומר','material','','','file')+'</div>'
-   +(trState.lesson?'<div class="tr-document tr-reveal"><span class="tr-document-kicker">TRAINING NOTE / '+trCourse+'</span><h3>'+lesson[0]+'</h3><p>'+lesson[3]+'</p>'+trLessonVisual(trCourse,idx)+'<small>תוכן מקצועי כללי להמחשה, לא חומר פנימי של בזק.</small></div>':'<div class="tr-document-placeholder">'+trIcon('file')+'<span>פתח את החומר כדי לראות את פריט הלימוד</span></div>')
-   +'<div class="tr-read-row"><span>'+(preview?'הלמידה בשלב הבא נעולה עד עמידה בתנאי המעבר':done?'פריט הלימוד הושלם':'סמן לאחר קריאת החומר')+'</span>'+(preview?trPill('תצוגה מקדימה','purple'):trBtn(done?'קראתי ✓':'קראתי','read',trCourse,done?'success':'primary','check'))+'</div>')+'</div>'
-   +trFocus(preview?'הצצה לשלב הבא':'התקדמות שנשמרת לכל פריט',preview?'BWIFI ו-BCAM מוצגים כחלק משלב 2; אין שינוי בהתקדמות בשלב הנעול.':(trQualification().remaining.length?'נותרו '+trQualification().remaining.length+' הסמכות עד רמה 1, ולאחריהן מבחן':'כל ההסמכות הושלמו · נותר לעבור מבחן רמה 1'),'book');
+  const progressText=(trState.lessons[trCourse]||[]).length+' מתוך '+c.lessons.length+' פריטים';
+  const remaining=trQualification().remaining.length;
+  const action=preview?trPill('תצוגה מקדימה','purple'):trBtn(done?'קראתי ✓':'קראתי','read',trCourse,done?'success':'primary','check');
+  return '<div class="tr-compact-course-head"><span class="tr-courseicon">'+trIcon(c.icon)+'</span><div class="tr-compact-course-name"><small>'+(preview?'שלב 2 · תצוגה מקדימה':'שלב 1 · מוצרי ליבה')+'</small><h3>'+trCourse+'</h3><span>'+c.minutes+' דקות · '+c.level+'</span></div><div class="tr-compact-progress"><div><strong dir="ltr">'+progress+'%</strong><small>'+progressText+'</small></div>'+trBar(progress)+'</div>'+trBtn('חזרה למסלול','nav','home','','arrow')+'</div>'
+   +'<div class="tr-columns tr-course-cols tr-course-fit"><div class="tr-course-side">'+trPanel('תוכנית הקורס',topics)+trRelatedCourses()+'</div>'
+   +'<section class="tr-panel tr-material-fit"><div class="tr-panel-title"><div class="tr-material-title"><span class="tr-pdf-icon">'+(lesson[1].includes('PDF')?'PDF':trIcon('book'))+'</span><div><strong>'+lesson[0]+'</strong><small>'+lesson[1]+' · '+lesson[2]+'</small></div></div>'+trBtn(trState.lesson?'סגור תצוגה':'פתח חומר','material','','','file')+'</div>'
+   +(trState.lesson?'<div class="tr-document tr-reveal"><p>'+lesson[3]+'</p>'+trLessonVisual(trCourse,idx)+'<small>תוכן מקצועי כללי להמחשה, לא חומר פנימי של בזק.</small></div>':'<div class="tr-document-placeholder">'+trIcon('file')+'<span>פתח את החומר כדי לראות את פריט הלימוד</span></div>')
+   +'<div class="tr-read-row"><div class="tr-read-copy"><b>'+(preview?'תצוגה מקדימה של השלב הבא':done?'פריט הלימוד הושלם':'סמן לאחר קריאת החומר')+'</b><small>'+(preview?'ההתקדמות בשלב זה נעולה':remaining?'נותרו '+remaining+' הסמכות עד רמה 1':'כל ההסמכות הושלמו · נותר מבחן רמה 1')+'</small></div>'+action+'</div></section></div>';
  }
  if(trView==='exam'){
   let ready=trExamReady();
@@ -227,6 +229,28 @@ function trManager(){
  +'<div class="tr-impact-grid">'+trImpact('נציגים מתחת לצפי',trBasePeople.filter(p=>p.progress<p.expected).length,m.late.length,'פחות פערי הכשרה')+trImpact('ממתינים למבחן',trBasePeople.filter(p=>p.exam==='waiting').length,m.waiting.length,'בקשת מבחן חדשה')+trImpact('התקדמות צוות א׳',trAverage(trBasePeople.filter(p=>p.team===0),trOverall)+'%',m.teams[0].progress+'%','ממוצע מסלול מלא')+'</div>';
 }
 const trNavigation={agent:[['home','ציר זמן','home'],['course','מוצרי למידה','book'],['exam','מבחן רמה 1','exam'],['mytraining','ההדרכות שלי','calendar']],knowledge:[['work','בקשות הדרכה','book'],['calendar','יומן שבועי','calendar'],['coverage','כיסוי הכשרות','chart'],['history','היסטוריה','clock']],scheduler:[['assign','שיבוץ הדרכות','calendar'],['import','יבוא משמרות','file'],['published','סידור לפרסום','check']],manager:[['overview','תמונת מצב','chart'],['funnel','משפך שלבים','layers'],['people','ניהול נציגים','user']]};
+
+/* V28: fit each rendered desktop screen to its actual available workspace, not the monitor height. */
+function trFitScreen(){
+ const area=tr$('trContent'),app=tr$('trainApp');
+ if(!area||!app||typeof getComputedStyle!=='function'||!area.clientWidth||!area.clientHeight)return;
+ const screen=area.firstElementChild;if(!screen)return;
+ screen.style.zoom='1';
+ if(area.clientWidth<680){area.scrollTop=0;return}
+ const style=getComputedStyle(area),available=area.clientHeight-parseFloat(style.paddingTop||0)-parseFloat(style.paddingBottom||0);
+ if(available<=0)return;
+ // Keep text readable. If the screen is too small, retain normal scrolling.
+ const height=screen.scrollHeight;
+ if(height>available+1){
+  let scale=Math.max(.84,Math.min(1,available/height));
+  screen.style.zoom=String(scale);
+  // Recheck once after layout because text can wrap differently at the new scale.
+  const h=screen.scrollHeight;
+  if(h*scale>available+2&&scale>.84)screen.style.zoom=String(Math.max(.84,Math.min(scale,available/h)));
+ }
+ area.scrollTop=0;
+}
+
 function trRender(role=trRole,view=trView){
  trRole=role;trView=view;const info=trRoles[role];
  document.querySelectorAll('[data-tr-role]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.trRole===role)));
@@ -234,8 +258,9 @@ function trRender(role=trRole,view=trView){
  tr$('trNavItems').innerHTML=trNavigation[role].map(([v,n,i])=>'<button class="tr-nav-item '+(v===view?'selected':'')+'" data-tr-act="nav" data-tr-val="'+v+'">'+trIcon(i)+'<span>'+n+'</span></button>').join('');
  tr$('trContent').scrollTop=0;tr$('trContent').innerHTML='<div class="tr-screen tr-fade">'+(role==='agent'?trLearner():role==='knowledge'?trKnowledge():role==='scheduler'?trScheduler():trManager())+'</div>';
  tr$('trNotice').textContent=trNotice||info.label;
- tr$('trainApp').dataset.role=role;
+ tr$('trainApp').dataset.role=role;tr$('trainApp').dataset.view=view;
  const feedback=tr$('trFeedback');if(feedback){const f=trState.feedback;if(f&&feedback.dataset.event!==String(f.id)){feedback.dataset.event=String(f.id);feedback.innerHTML=trFeedbackMarkup(f);feedback.hidden=false;feedback.classList.remove('tr-feedback-enter');void feedback.offsetWidth;feedback.classList.add('tr-feedback-enter')}else if(!f){feedback.hidden=true;feedback.dataset.event=''}}
+ trFitScreen();
 }
 function trSwitch(role,view){trState.feedback=null;trState.requestModal=false;trNotice='';trState.checked=false;trRole=role;trView=view||{agent:'home',knowledge:'work',scheduler:'assign',manager:'overview'}[role];if(role==='scheduler')trFilter='pending';trRender()}
 function trAct(a,v=''){
@@ -301,6 +326,7 @@ async function runTraining(){
 }
 function startTraining(){return runTraining().catch(e=>{console.error('Training demo:',e);cancelTrain();tr$('tstep').textContent='ניתן להפעיל מחדש או להמשיך ידנית'})}
 function initTraining(){
+ if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(()=>trFitScreen());observer.observe(tr$('trContent'));}else if(typeof window!=='undefined'){window.addEventListener('resize',trFitScreen);}
  tr$('trainApp').addEventListener('click',e=>{const role=e.target.closest('[data-tr-role]'),action=e.target.closest('[data-tr-act]');if(!role&&!action)return;cancelTrain();tr$('tstep').textContent='שליטה ידנית · תצוגת '+trRoles[role?role.dataset.trRole:trRole].name;if(role)trSwitch(role.dataset.trRole);if(action)trAct(action.dataset.trAct,action.dataset.trVal||'')});
  tr$('trainApp').addEventListener('input',e=>{if(e.target.matches('input,select'))cancelTrain()});
  tr$('tplay').addEventListener('click',()=>{if(tr$('tplay').textContent.includes('עצור')){cancelTrain();tr$('tstep').textContent='הדגמה נעצרה · אפשר להמשיך ידנית'}else startTraining()});
