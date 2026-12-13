@@ -1,4 +1,4 @@
-/* V24 — Nissan training portal: local, fictional data; reference-driven role workflows. */
+/* V25 — Nissan training portal: local, fictional data; reference-driven role workflows. */
 let trToken=0,trRole='agent',trView='home',trCourse='IPVPN',trFilter='pending',trSelected='vpn',trKnowledgeFilter='open',trTeam=-1,trEmployeeQuery='',trWeekOffset=0,trNotice='',trManual=false;
 const trRoles={agent:{name:'נציג הכשרה',initial:'נ',icon:'user',label:'מסלול למידה אישי'},knowledge:{name:'מתמיע ידע',initial:'מ',icon:'book',label:'בקשות, הדרכות ותכנים'},scheduler:{name:'מתאם משמרות',initial:'ת',icon:'calendar',label:'שיבוץ ותיאום מול הסידור'},manager:{name:'אחמ״ש',initial:'א',icon:'chart',label:'בקרה וניהול הכשרות'}};
 const trProducts=[['גיבוי סלולרי','phone'],['קמעונאי','cart'],['IPVPN','network'],['BIZNET','globe'],['תמסורת מטרו','layers']];
@@ -82,6 +82,20 @@ function trCatalogRow(name,preview=false){
 function trRelatedCourses(){
  return '<div class="tr-related"><span class="tr-related-label">מוצרים נוספים במסלול</span>'+['IPVPN','BCAM','BWIFI'].map(n=>'<button class="tr-related-row '+(n===trCourse?'active':'')+'" data-tr-act="course" data-tr-val="'+n+'"><span class="tr-catalog-icon">'+trIcon(trCatalog[n].icon)+'</span><span><b>'+n+'</b><small>'+(n==='IPVPN'?'מוצרי ליבה':'שלב 2 · תצוגה מקדימה')+'</small></span>'+trIcon(n===trCourse?'check':'arrow')+'</button>').join('')+'</div>';
 }
+const trLevels=['הכשרה','רמה 1','הרשאות','רמה 2'];
+function trQualification(){
+ const remaining=trProducts.filter(([name])=>!trIsComplete(name)).map(([name])=>name);
+ const exam=trFind('level1');
+ return {current:trLevels[0],next:trLevels[1],remaining,exam,examText:exam?.status==='scheduled'?'מבחן נקבע · '+exam.day+' · '+exam.time:exam?.status==='pending'?'ממתין לשיבוץ':exam?.status==='processing'?'בטיפול מתמיע ידע':exam?.status==='new'?'בקשת מבחן נשלחה':remaining.length?'מבחן לאחר השלמת ההסמכות':'מוכן לבקשת מבחן'};
+}
+function trLevelRoadmap(){
+ const q=trQualification();
+ return '<div class="tr-level-roadmap" aria-label="מסלול רמות מקצועיות">'+trLevels.map((level,i)=>'<div class="tr-level-step '+(i===0?'is-current':i===1?'is-next':'is-future')+'"><span class="tr-level-icon">'+trIcon(['book','exam','lock','chart'][i])+'</span><div><small>'+(i===0?'הרמה הנוכחית':i===1?'היעד הבא':'בהמשך המסלול')+'</small><b>'+level+'</b></div>'+(i===0?'<i class="tr-level-dot"></i>':i===1?'<span class="tr-level-arrow">'+trIcon('arrow')+'</span>':'')+'</div>').join('')+'</div>';
+}
+function trLevelCard(){
+ const q=trQualification(),n=q.remaining.length;
+ return '<div class="tr-level-card"><div class="tr-level-card-kicker">'+trIcon('chart')+' המסלול המקצועי שלי</div><div class="tr-level-pair"><div><small>רמה נוכחית</small><strong>'+q.current+'</strong></div><span class="tr-level-connector">'+trIcon('arrow')+'</span><div><small>הרמה הבאה</small><strong>'+q.next+'</strong></div></div><div class="tr-level-remaining '+(!n?'is-ready':'')+'"><span class="tr-remain-icon">'+trIcon(n?'book':'check')+'</span><div><b>'+ (n===1?'נותרה הסמכה אחת':n===0?'כל ההסמכות הושלמו':'נותרו '+n+' הסמכות')+'</b><small>'+(n?q.remaining.join(' · ')+' · ולאחר מכן מבחן רמה 1':'השלב הבא: מעבר מבחן רמה 1')+'</small></div><strong dir="ltr">'+n+'</strong></div><div class="tr-level-exam-state">'+trIcon(q.exam?.status==='scheduled'?'calendar':q.exam?'clock':n?'lock':'check')+'<span>'+q.examText+'</span></div></div>';
+}
 function trLearner(){
  let total=trPercent(),count=trDone(),vpn=trFind('level1')||trFind('vpn');
  if(trView==='course'){
@@ -92,14 +106,14 @@ function trLearner(){
    +'<div class="tr-columns tr-course-cols">'+'<div class="tr-course-side">'+trPanel('תוכנית הקורס',topics)+trRelatedCourses()+'</div>'+trPanel(lesson[0],'<div class="tr-pdf tr-material-header"><span class="tr-pdf-icon">'+(lesson[1].includes('PDF')?'PDF':trIcon('book'))+'</span><div><b>'+lesson[0]+'</b><small>'+lesson[1]+' · '+lesson[2]+' · תוכן המחשה</small></div>'+trBtn(trState.lesson?'סגור תצוגה':'פתח חומר','material','','','file')+'</div>'
    +(trState.lesson?'<div class="tr-document tr-reveal"><span class="tr-document-kicker">TRAINING NOTE / '+trCourse+'</span><h3>'+lesson[0]+'</h3><p>'+lesson[3]+'</p><div class="tr-diagram">'+[c.icon,'network','check'].map((ic,i)=>'<span>'+trIcon(ic)+'</span>'+(i<2?'<i></i>':'')).join('')+'</div><small>תוכן מקצועי כללי להמחשה, לא חומר פנימי של בזק.</small></div>':'<div class="tr-document-placeholder">'+trIcon('file')+'<span>פתח את החומר כדי לראות את פריט הלימוד</span></div>')
    +'<div class="tr-read-row"><span>'+(preview?'הלמידה בשלב הבא נעולה עד עמידה בתנאי המעבר':done?'פריט הלימוד הושלם':'סמן לאחר קריאת החומר')+'</span>'+(preview?trPill('תצוגה מקדימה','purple'):trBtn(done?'קראתי ✓':'קראתי','read',trCourse,done?'success':'primary','check'))+'</div>')+'</div>'
-   +trFocus(preview?'הצצה לשלב הבא':'התקדמות שנשמרת לכל פריט',preview?'BWIFI ו-BCAM מוצגים כחלק משלב 2; אין שינוי בהתקדמות בשלב הנעול.':count+' מתוך 5 מוצרי ליבה הושלמו · '+total+'% מהשלב','book');
+   +trFocus(preview?'הצצה לשלב הבא':'התקדמות שנשמרת לכל פריט',preview?'BWIFI ו-BCAM מוצגים כחלק משלב 2; אין שינוי בהתקדמות בשלב הנעול.':(trQualification().remaining.length?'נותרו '+trQualification().remaining.length+' הסמכות עד רמה 1, ולאחריהן מבחן':'כל ההסמכות הושלמו · נותר לעבור מבחן רמה 1'),'book');
  }
  if(trView==='exam'){
   let ready=trExamReady();
   return trHeader('מבחן רמה 1','שער מעבר לאחר מוצרי הליבה · תנאים להמחשה',trBtn('חזרה למסלול','nav','home','','arrow'))
-   +'<div class="tr-exam-hero"><span class="tr-exam-emblem">'+trIcon('exam')+'</span><div><small>LEVEL 01 / KNOWLEDGE CHECK</small><h3>'+(trState.exam?'בקשה למבחן נשלחה':ready?'מוכן למבחן רמה 1':'נדרש להשלים את מוצרי הליבה')+'</h3><p>המבחן נפרד מהקורסים ואינו נספר במכנה ההתקדמות.</p></div>'+trPill(trState.exam?'ממתין לתיאום':ready?'זמין':'נעול',ready?'ok':'amber')+'</div>'
+   +'<div class="tr-exam-hero"><span class="tr-exam-emblem">'+trIcon('exam')+'</span><div><small>LEVEL 01 / KNOWLEDGE CHECK</small><h3>'+(trState.exam?trQualification().examText:ready?'מוכן למבחן רמה 1':'נדרש להשלים את מוצרי הליבה')+'</h3><p>המבחן נפרד מהקורסים ואינו נספר במכנה ההתקדמות.</p></div>'+trPill(trFind('level1')?.status==='scheduled'?'נקבע מועד':trState.exam?'בקשה בטיפול':ready?'זמין':'נעול',ready?'ok':'amber')+'</div>'
    +'<div class="tr-columns tr-exam-cols">'+trPanel('תנאי סף · '+count+'/5','<div class="tr-exam-checks">'+trProducts.map(([n])=>'<div>'+trIcon(trIsComplete(n)?'check':'lock')+'<b>'+n+'</b>'+trPill(trIsComplete(n)?'הושלם':'נדרש להשלים',trIsComplete(n)?'ok':'amber')+'</div>').join('')+'</div>')
-   +trPanel('תהליך המבחן','<div class="tr-detail"><div class="tr-exam-steps"><div>'+trIcon('book')+' השלמת חומרי לימוד</div><div>'+trIcon('calendar')+' בקשת מבחן ותיאום מועד</div><div>'+trIcon('exam')+' מבחן ותיעוד תוצאה</div><div>'+trIcon('lock')+' מעבר לשלב הבא לאחר עמידה בתנאים</div></div>'+(trState.exam?trFocus('הבקשה ממתינה לתיאום','מתמיע הידע רואה בקשת מבחן חדשה, והאחמ״ש רואה את הנציג כממתין למבחן.','check'):ready?trBtn('שליחת בקשת מבחן','examRequest','','primary','calendar'):trPill('בקשה תיפתח לאחר השלמת 5/5','amber'))+'</div>')+'</div>';
+   +trPanel('תהליך המבחן','<div class="tr-detail"><div class="tr-exam-steps"><div>'+trIcon('book')+' השלמת חומרי לימוד</div><div>'+trIcon('calendar')+' בקשת מבחן ותיאום מועד</div><div>'+trIcon('exam')+' מבחן ותיעוד תוצאה</div><div>'+trIcon('lock')+' מעבר לשלב הבא לאחר עמידה בתנאים</div></div>'+(trState.exam?trFocus(trQualification().examText,'הרמה הנוכחית נשארת הכשרה עד מעבר מבחן רמה 1.','check'):ready?trBtn('שליחת בקשת מבחן','examRequest','','primary','calendar'):trPill('בקשה תיפתח לאחר השלמת 5/5','amber'))+'</div>')+'</div>';
  }
  if(trView==='mytraining'){
   let req=trState.requests.filter(r=>r.person==='רוני'&&r.status!=='draft'),scheduled=req.filter(r=>r.status==='scheduled');
@@ -109,10 +123,10 @@ function trLearner(){
    +trFocus('ריכוז כל המועדים במקום אחד',scheduled.length+' עם מועד · '+(req.length-scheduled.length)+' בקשות ללא מועד','calendar');
  }
  return trHeader('מסלול ההכשרה שלי','שלום רוני · מסלול 12 חודשים',trBtn('ההדרכות שלי','nav','mytraining','','calendar'))
- +'<div class="tr-roadmap">'+trStages.map((s,i)=>'<div class="tr-roadmap-step '+(i===0?'current':'')+'"><span>'+ (i===0?'01':trIcon('lock'))+'</span><div><b>'+s+'</b><small>'+(i===0?'בשלב הנוכחי':'בהמשך')+'</small></div></div>').join('')+'</div>'
- +'<div class="tr-home-grid"><div class="tr-home-courses"><div class="tr-home-section-head"><div><small>שלב 01</small><h3>מוצרי ליבה</h3></div><span>'+count+' / 5 הושלמו</span></div><div class="tr-catalog-list">'+['IPVPN','גיבוי סלולרי','קמעונאי','BIZNET','תמסורת מטרו'].map(n=>trCatalogRow(n)).join('')+'</div></div>'
- +'<div class="tr-home-overview"><div class="tr-home-progress"><div class="tr-ring" style="--p:'+total+'%"><b>'+total+'%</b></div><div><small>ההתקדמות שלך</small><h3>'+count+' מתוך 5</h3><p>מוצרי ליבה הושלמו</p></div></div>'
- +'<div class="tr-home-exam"><div class="tr-home-exam-title"><span class="tr-catalog-icon">'+trIcon('exam')+'</span><div><b>מבחן רמה 1</b><small>'+(trState.exam?'הבקשה הועברה למתמיע הידע':trExamReady()?'כל תנאי הסף הושלמו':'נדרש להשלים את מוצרי הליבה')+'</small></div></div>'+trBtn(trState.exam?'פרטי הבקשה':trExamReady()?'בקשת מבחן':'תנאי מעבר','exam','',trExamReady()?'primary':'','arrow')+'</div>'
+ +trLevelRoadmap()
+ +'<div class="tr-home-grid"><div class="tr-home-courses"><div class="tr-home-section-head"><div><small>שלב 01</small><h3>מוצרי ליבה</h3></div><span class="tr-catalog-remaining">'+(trQualification().remaining.length===1?'נותרה הסמכה אחת':trQualification().remaining.length>1?'נותרו '+trQualification().remaining.length+' הסמכות':'כל ההסמכות הושלמו')+'</span></div><div class="tr-catalog-list">'+['IPVPN','גיבוי סלולרי','קמעונאי','BIZNET','תמסורת מטרו'].map(n=>trCatalogRow(n)).join('')+'</div></div>'
+ +'<div class="tr-home-overview">'+trLevelCard()
+ +'<div class="tr-home-exam"><div class="tr-home-exam-title"><span class="tr-catalog-icon">'+trIcon('exam')+'</span><div><b>מבחן רמה 1</b><small>'+(trQualification().examText)+'</small></div></div>'+trBtn(trState.exam?'פרטי הבקשה':trExamReady()?'בקשת מבחן':'תנאי מעבר','exam','',trExamReady()?'primary':'','arrow')+'</div>'
  +'<div class="tr-home-next"><div class="tr-home-next-title"><b>בהמשך המסלול</b><small>שלב 02</small></div>'+['BCAM','BWIFI'].map(n=>'<button class="tr-next-product" data-tr-act="course" data-tr-val="'+n+'"><span class="tr-catalog-icon">'+trIcon(trCatalog[n].icon)+'</span><div><b>'+n+'</b><small>תצוגה מקדימה · '+trCatalog[n].lessons.length+' נושאים</small></div>'+trIcon('lock')+'</button>').join('')+'</div></div></div>'
  +(trState.requestModal?'<div class="tr-modal"><div class="tr-modal-card"><span class="tr-courseicon">'+trIcon('calendar')+'</span><h3>בקשת הדרכה · '+trEsc(trCourse)+'</h3><p>רוני · '+(trCourse==='IPVPN'?45:60)+' דקות<br>הבקשה תועבר למתמיע ידע ותתואם מול המשמרת.</p><label>הערה למתמיע הידע</label><input class="tr-input" id="trRequestNote" placeholder="הערה אופציונלית" maxlength="100"><div class="tr-actions">'+trBtn('שליחת בקשה','sendRequest','','primary','check')+trBtn('ביטול','closeRequest')+'</div></div></div>':'');
 }
@@ -182,7 +196,7 @@ function trAct(a,v=''){
  case 'course':if(trCatalog[v])trCourseSelect(v);break;
  case 'lesson':trState.lessonIndex=Number(v);trState.lesson=false;break;
  case 'material':trState.lesson=!trState.lesson;break;
- case 'read':{if(!trCatalog[v]||trCatalog[v].stage!==0)break;let arr=trState.lessons[v],i=trState.lessonIndex,before=trCourseProgress(v),oldTotal=trPercent();if(arr.includes(i)){if(trState.exam){trNotice='לא ניתן לבטל השלמה לאחר שליחת בקשת מבחן';break}trState.lessons[v]=arr.filter(n=>n!==i)}else{if(!trState.lesson){trNotice='פתח את החומר לפני סימון קריאה';break}arr.push(i)}trState.read[v]=trIsComplete(v);trNotice='התקדמות עודכנה · '+v+' · '+trCourseProgress(v)+'%';trFeedback(v+' · פריט לימוד עודכן',before+'%',trCourseProgress(v)+'%',oldTotal!==trPercent()?'מוצרי ליבה: '+oldTotal+'% → '+trPercent()+'%':'ההתקדמות בקורס נשמרה');break}
+ case 'read':{if(!trCatalog[v]||trCatalog[v].stage!==0)break;let arr=trState.lessons[v],i=trState.lessonIndex,before=trCourseProgress(v),oldTotal=trPercent();if(arr.includes(i)){if(trState.exam){trNotice='לא ניתן לבטל השלמה לאחר שליחת בקשת מבחן';break}trState.lessons[v]=arr.filter(n=>n!==i)}else{if(!trState.lesson){trNotice='פתח את החומר לפני סימון קריאה';break}arr.push(i)}trState.read[v]=trIsComplete(v);trNotice='התקדמות עודכנה · '+v+' · '+trCourseProgress(v)+'%';trFeedback(v+' · פריט לימוד עודכן',before+'%',trCourseProgress(v)+'%',oldTotal!==trPercent()?(trQualification().remaining.length?'נותרו '+trQualification().remaining.length+' הסמכות':'כל ההסמכות הושלמו · מבחן רמה 1 זמין'):'ההתקדמות בקורס נשמרה');break}
  case 'request':trCourse=v;trState.requestModal=true;break;
  case 'closeRequest':trState.requestModal=false;break;
  case 'sendRequest':{let before=trCount('new');let req=trFind('vpn');if(trCourse!=='IPVPN'||req.status!=='draft'){req={...trFind('vpn'),id:'req'+trState.requests.length,name:'הדרכת '+trCourse,day:'',time:''};trState.requests.push(req)}req.status='new';req.duration=trCourse==='IPVPN'?45:60;req.note=tr$('trRequestNote')?.value||'';trSelected=req.id;trState.requestModal=false;trNotice='בקשה נשלחה למתמיע ידע ✓';trFeedback('בקשת '+trCourse+' נשלחה',before,trCount('new'),'בקשות חדשות בתור מתמיע הידע');break}
@@ -216,19 +230,19 @@ async function runTraining(){
  cancelTrain();trReset();let token=trToken;const ok=()=>token===trToken&&current===2;const wait=async ms=>{await sleep(ms);return ok()};
  const stage=(n,msg)=>{line('ttimeline',n);tr$('tstep').textContent=msg;tr$('trainApp').dataset.chapter=String(n)};
  const click=async(a,v)=>{const el=trTarget(a,v);if(!el)throw Error('Missing demo control: '+a+' '+v);const area=tr$('trContent');if(area.contains(el)&&area.scrollHeight>area.clientHeight){let r=area.getBoundingClientRect(),t=el.getBoundingClientRect();if(t.bottom>r.bottom-8)area.scrollTop+=t.bottom-r.bottom+15;else if(t.top<r.top+8)area.scrollTop-=r.top-t.top+15;await sleep(150)}if(!await point('tpointer',el,ok))return false;trAct(a,v||'');return ok()};
- const role=async(name)=>{if(!await point('tpointer',document.querySelector('[data-tr-role="'+name+'"]'),ok))return false;trSwitch(name);return wait(750)};
+ const role=async(name)=>{if(!await point('tpointer',document.querySelector('[data-tr-role="'+name+'"]'),ok))return false;trSwitch(name);return wait(1150)};
  tr$('tplay').textContent='■ עצור הדגמה';
- stage(1,'נציג הכשרה · IPVPN, שני פריטי לימוד אחרונים');if(!await wait(2300)||!await click('course','IPVPN')||!await wait(550)||!await click('material','')||!await wait(850)||!await click('read','IPVPN')||!await wait(1000))return;
- stage(2,'השלמת פריט אחרון · IPVPN 67% → 100% · המסלול 80% → 100%');if(!await click('lesson','2')||!await click('material','')||!await wait(650)||!await click('read','IPVPN')||!await wait(1200)||!await click('nav','home')||!await wait(650))return;
- stage(3,'מבחן רמה 1 נפתח · הנציג שולח בקשה לתיאום');if(!await click('exam','')||!await wait(1100)||!await click('examRequest','')||!await wait(1300))return;
- stage(4,'מתמיע ידע · בקשת המבחן החדשה נכנסת לתור ומועברת לשיבוץ');if(!await role('knowledge')||!await wait(1100)||!await click('selectReq','level1')||!await click('process','level1')||!await wait(850)||!await click('forward','level1')||!await wait(1200))return;
- stage(5,'מתאם משמרות · בדיקת זמינות הנציג והמדריך למבחן');if(!await role('scheduler')||!await wait(750)||!await click('importShifts','')||!await wait(550)||!await click('selectReq','level1')||!await click('checkSlot','level1')||!await wait(1700))return;
- stage(6,'תיאום מבחן · 16/12 בשעה 11:00 · חלון משותף של 60 דקות');if(!await click('schedule','level1')||!await wait(1300)||!await click('publish','')||!await wait(600))return;
- stage(7,'אחמ״ש · תמונת מצב מעודכנת: פחות פערים, נציג נוסף ממתין למבחן');if(!await role('manager')||!await wait(1900)||!await click('team','0')||!await wait(1400)||!await click('nav','overview')||!await wait(500))return;
- stage(8,'אחמ״ש · בקרה על השלבים וניהול בעלי תפקידים');if(!await click('nav','funnel')||!await wait(900)||!await click('nav','overview')||!await click('nav','people')||!await wait(1000))return;
+ stage(1,'נציג בהכשרה · נותרה הסמכת IPVPN אחת ומבחן עד רמה 1');if(!await wait(2300)||!await click('course','IPVPN')||!await wait(550)||!await click('material','')||!await wait(850)||!await click('read','IPVPN')||!await wait(1000))return;
+ stage(2,'השלמת פריט אחרון · הסמכת IPVPN הושלמה · נותר מבחן רמה 1');if(!await click('lesson','2')||!await click('material','')||!await wait(650)||!await click('read','IPVPN')||!await wait(1200)||!await click('nav','home')||!await wait(650))return;
+ stage(3,'כל ההסמכות הושלמו · בקשת מבחן רמה 1, ללא שינוי הרמה הנוכחית');if(!await click('exam','')||!await wait(1100)||!await click('examRequest','')||!await wait(1300))return;
+ stage(4,'מתמיע ידע · בקשת המבחן החדשה נכנסת לתור ומועברת לשיבוץ');if(!await role('knowledge')||!await wait(2530)||!await click('selectReq','level1')||!await click('process','level1')||!await wait(1955)||!await click('forward','level1')||!await wait(2760))return;
+ stage(5,'מתאם משמרות · בדיקת זמינות הנציג והמדריך למבחן');if(!await role('scheduler')||!await wait(1800)||!await click('importShifts','')||!await wait(1800)||!await click('selectReq','level1')||!await click('checkSlot','level1')||!await wait(3910))return;
+ stage(6,'תיאום מבחן · 16/12 בשעה 11:00 · חלון משותף של 60 דקות');if(!await click('schedule','level1')||!await wait(2990)||!await click('publish','')||!await wait(1800))return;
+ stage(7,'אחמ״ש · תמונת מצב מעודכנת: פחות פערים, נציג נוסף ממתין למבחן');if(!await role('manager')||!await wait(6000)||!await click('team','0')||!await wait(3220)||!await click('nav','overview')||!await wait(1800))return;
+ stage(8,'אחמ״ש · בקרה על השלבים וניהול בעלי תפקידים');if(!await click('nav','funnel')||!await wait(4200)||!await click('nav','overview')||!await wait(2600)||!await click('nav','people')||!await wait(2300))return;
  const input=tr$('trEmployeeSearch');if(input){if(!await point('tpointer',input,ok))return;input.value='';for(const ch of 'עובד הדגמה'){if(!ok())return;input.value+=ch;await sleep(55)}}
- if(!await click('searchPerson','')||!await wait(400)||!await click('addPerson','נציג הכשרה')||!await wait(1000))return;
- stage(9,'סגירת מעגל · המבחן מופיע ביומן ובאזור האישי של הנציג');if(!await role('knowledge')||!await click('nav','calendar')||!await wait(1200)||!await role('agent')||!await click('nav','mytraining')||!await wait(2300))return;
+ if(!await click('searchPerson','')||!await wait(1800)||!await click('addPerson','נציג הכשרה')||!await wait(2300))return;
+ stage(9,'סגירת מעגל · המבחן מופיע ביומן ובאזור האישי של הנציג');if(!await role('knowledge')||!await wait(2500)||!await click('nav','calendar')||!await wait(4500)||!await role('agent')||!await wait(3500)||!await click('nav','mytraining')||!await wait(5290))return;
  hidePointer('tpointer');tr$('tstep').textContent='✓ מלמידה עצמאית ועד זימון למבחן · ארבעה תפקידים, תהליך אחד';tr$('tplay').textContent='▷ הפעל שוב';
 }
 function startTraining(){return runTraining().catch(e=>{console.error('Training demo:',e);cancelTrain();tr$('tstep').textContent='ניתן להפעיל מחדש או להמשיך ידנית'})}
