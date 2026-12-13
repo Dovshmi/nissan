@@ -411,3 +411,151 @@
 #trainApp .tr-feedback-values strong{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){#trainApp .tr-feedback-enter,#trainApp .tr-feedback-enter:after,#trainApp .tr-diagram i:after,#trainApp .tr-slot-row.available{animation:none!important}}
+
+/* V24 — compact, presentation-first learning dashboard. All overrides remain inside training. */
+#trainApp .tr-roadmap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 15px}
+#trainApp .tr-roadmap-step{display:flex;align-items:center;gap:9px;border:1px solid #ffffff0d;border-radius:9px;padding:9px;background:#14202d;min-width:0}
+#trainApp .tr-roadmap-step>span{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:7px;background:#ffffff05;color:#8599ac;font-size:11px;font-weight:700}
+#trainApp .tr-roadmap-step>span .tr-icon{width:13px;height:13px}
+#trainApp .tr-roadmap-step>div{min-width:0}
+#trainApp .tr-roadmap-step b{display:block;font-size:11px;color:#a3b4c5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trainApp .tr-roadmap-step small{display:block;font-size:9px;color:#75899c;margin-top:3px}
+#trainApp .tr-roadmap-step.current{background:#183247;border-color:#72cfff45}
+#trainApp .tr-roadmap-step.current>span{color:#a4e5ff;background:#72cfff24}
+#trainApp .tr-roadmap-step.current b{color:#bceaff}
+#trainApp .tr-roadmap-step.current small{color:#8fc8e6}
+#trainApp .tr-home-grid{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(260px,1fr);gap:14px;align-items:stretch}
+#trainApp .tr-home-courses{background:#162433;border:1px solid #ffffff15;border-radius:15px;overflow:hidden;min-width:0}
+#trainApp .tr-home-section-head{display:flex;justify-content:space-between;align-items:center;padding:14px 17px 12px;border-bottom:1px solid #ffffff0e;gap:10px}
+#trainApp .tr-home-section-head small{font-size:10px;color:#90acc0}
+#trainApp .tr-home-section-head h3{font-size:19px;margin:2px 0 0}
+#trainApp .tr-home-section-head>span{font-size:12px;color:#9bc8e5;white-space:nowrap}
+#trainApp .tr-catalog-list{display:grid;gap:3px;padding:7px}
+#trainApp .tr-catalog-row{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(65px,105px) auto auto;align-items:center;gap:10px;min-height:65px;padding:10px 12px;border:1px solid transparent;border-radius:9px}
+#trainApp .tr-catalog-row:not(.featured){background:#ffffff02}
+#trainApp .tr-catalog-row:hover{background:#ffffff05}
+#trainApp .tr-catalog-row.featured{background:linear-gradient(110deg,#1e3a50,#1a2c40);border-color:#72cfff46}
+#trainApp .tr-catalog-icon{height:36px;width:36px;display:grid;place-items:center;flex:none;border:1px solid #72cfff26;border-radius:10px;background:#72cfff0e;color:#8fdbff}
+#trainApp .tr-catalog-icon .tr-icon{height:20px;width:20px}
+#trainApp .tr-catalog-name{min-width:0}
+#trainApp .tr-catalog-name b{font-size:14px;display:block;color:#e7f1fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trainApp .tr-catalog-name small{font-size:10px;color:#91a8bc;display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trainApp .tr-catalog-progress{min-width:0;display:grid;gap:5px}
+#trainApp .tr-catalog-progress>span:first-child{font-size:11px;font-weight:650;color:#a9d5eb;text-align:left}
+#trainApp .tr-catalog-progress .tr-progress{height:5px}
+#trainApp .tr-catalog-row .tr-btn{min-height:32px;padding:7px 10px;font-size:11px}
+#trainApp .tr-catalog-row .tr-btn .tr-icon{width:14px;height:14px}
+#trainApp .tr-icon-button{padding:7px!important}
+#trainApp .tr-icon-button span{display:none}
+#trainApp .tr-home-overview{display:grid;grid-template-rows:auto auto 1fr;gap:10px;min-width:0}
+#trainApp .tr-home-progress{display:flex;align-items:center;gap:16px;padding:16px;background:linear-gradient(120deg,#1b374c,#182a3b);border:1px solid #72cfff32;border-radius:14px}
+#trainApp .tr-home-progress .tr-ring{width:73px;height:73px}
+#trainApp .tr-home-progress .tr-ring b{width:57px;height:57px;font-size:21px}
+#trainApp .tr-home-progress>div:nth-child(2){flex:1;min-width:0}
+#trainApp .tr-home-progress small{font-size:11px;color:#a3c0d5}
+#trainApp .tr-home-progress h3{font-size:23px;margin:4px 0 2px}
+#trainApp .tr-home-progress p{font-size:12px;color:#b8cede;margin:0}
+#trainApp .tr-home-exam{display:grid;gap:12px;padding:14px;border:1px solid #f6bd7735;border-radius:13px;background:linear-gradient(115deg,#302a29,#1b2939)}
+#trainApp .tr-home-exam-title{display:flex;gap:10px;align-items:center}
+#trainApp .tr-home-exam-title .tr-catalog-icon{background:#f6bd7714;color:#f8c88e;border-color:#f6bd7735}
+#trainApp .tr-home-exam-title b{display:block;font-size:16px;color:#f5d1a4}
+#trainApp .tr-home-exam-title small{display:block;font-size:11px;margin-top:4px;color:#c5c1bc}
+#trainApp .tr-home-exam>.tr-btn{width:100%;justify-content:center;min-height:33px;border-color:#f6bd7740}
+#trainApp .tr-home-exam>.tr-btn:not(.primary){color:#f5d1a4;background:#f6bd770c}
+#trainApp .tr-home-next{padding:10px 12px;background:#162433;border:1px solid #ffffff12;border-radius:13px;display:grid;gap:6px;align-content:start}
+#trainApp .tr-home-next-title{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 4px}
+#trainApp .tr-home-next-title b{font-size:13px}
+#trainApp .tr-home-next-title small{font-size:10px;color:#9daec1}
+#trainApp .tr-next-product{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:8px;background:#ffffff03;border:1px solid #ffffff0c;text-align:right;min-width:0}
+#trainApp .tr-next-product:hover{border-color:#bba3fa45;background:#bba3fa0b}
+#trainApp .tr-next-product .tr-catalog-icon{width:31px;height:31px;border-radius:8px;color:#c5b5ff;border-color:#bba3fa2e;background:#bba3fa10}
+#trainApp .tr-next-product>div{flex:1;min-width:0}
+#trainApp .tr-next-product b{display:block;font-size:13px;color:#e1e7f3}
+#trainApp .tr-next-product small{display:block;font-size:10px;color:#a6a9c4;margin-top:3px}
+#trainApp .tr-next-product>.tr-icon{width:14px;height:14px;color:#9e91bd}
+#trainApp .tr-course-side{min-width:0;display:grid;gap:8px;align-content:start}
+#trainApp .tr-related{display:grid;gap:4px;background:#142130;border:1px solid #ffffff12;border-radius:10px;padding:8px}
+#trainApp .tr-related-label{font-size:11px;color:#a5b8cc;padding:3px 5px 5px}
+#trainApp .tr-related-row{display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:right;background:transparent;border:1px solid transparent;border-radius:7px}
+#trainApp .tr-related-row.active{background:#72cfff0e;border-color:#72cfff28}
+#trainApp .tr-related-row>.tr-catalog-icon{width:29px;height:29px;border-radius:7px}
+#trainApp .tr-related-row>.tr-catalog-icon .tr-icon{width:16px;height:16px}
+#trainApp .tr-related-row>span:nth-child(2){flex:1;min-width:0}
+#trainApp .tr-related-row b{display:block;font-size:12px;color:#dcecf7}
+#trainApp .tr-related-row small{display:block;font-size:9px;margin-top:2px;color:#95a9be}
+#trainApp .tr-related-row>.tr-icon{width:14px;height:14px;color:#88b8d6}
+#trainApp .tr-course-cols{align-items:start}
+#trainApp .tr-course-side>.tr-panel{margin:0}
+#trainApp .tr-document{min-height:145px}
+#trainApp .tr-home-grid .tr-catalog-row.featured .tr-catalog-icon{box-shadow:0 0 18px #72cfff13}
+@media(min-width:1001px) and (max-height:900px){
+#trainApp .tr-roadmap{margin-bottom:10px;gap:5px}
+#trainApp .tr-roadmap-step{padding:6px;gap:5px}
+#trainApp .tr-roadmap-step>span{width:24px;height:24px}
+#trainApp .tr-roadmap-step small{font-size:8px}
+#trainApp .tr-home-grid{gap:10px}
+#trainApp .tr-home-section-head{padding:10px 12px}
+#trainApp .tr-home-section-head h3{font-size:17px}
+#trainApp .tr-catalog-list{padding:5px;gap:2px}
+#trainApp .tr-catalog-row{min-height:49px;padding:6px 8px;gap:7px;grid-template-columns:30px minmax(0,1fr) minmax(56px,90px) auto auto}
+#trainApp .tr-catalog-icon{width:30px;height:30px;border-radius:8px}
+#trainApp .tr-catalog-icon .tr-icon{width:17px;height:17px}
+#trainApp .tr-catalog-name b{font-size:13px}
+#trainApp .tr-catalog-name small{font-size:9px;margin-top:2px}
+#trainApp .tr-catalog-row .tr-btn{min-height:27px;padding:5px 8px;font-size:10px}
+#trainApp .tr-home-overview{gap:7px}
+#trainApp .tr-home-progress{padding:10px;gap:10px}
+#trainApp .tr-home-progress .tr-ring{width:54px;height:54px}
+#trainApp .tr-home-progress .tr-ring b{width:42px;height:42px;font-size:16px}
+#trainApp .tr-home-progress h3{font-size:18px;margin:3px 0}
+#trainApp .tr-home-progress p{font-size:10px}
+#trainApp .tr-home-exam{padding:10px;gap:7px}
+#trainApp .tr-home-exam-title b{font-size:14px}
+#trainApp .tr-home-exam-title small{font-size:10px}
+#trainApp .tr-home-exam>.tr-btn{min-height:27px}
+#trainApp .tr-home-next{padding:7px;gap:4px}
+#trainApp .tr-next-product{padding:5px 6px}
+#trainApp .tr-next-product .tr-catalog-icon{width:25px;height:25px}
+#trainApp .tr-next-product b{font-size:12px}
+#trainApp .tr-next-product small{font-size:9px}
+#trainApp .tr-related{padding:5px;gap:2px}
+#trainApp .tr-related-row{padding:4px 6px}
+#trainApp .tr-related-row>.tr-catalog-icon{height:24px;width:24px}
+#trainApp .tr-document{min-height:100px}
+}
+@media(max-width:1000px){
+#trainApp .tr-home-grid{grid-template-columns:minmax(0,1.4fr) minmax(200px,1fr);gap:8px}
+#trainApp .tr-catalog-row{grid-template-columns:28px minmax(0,1fr) 49px auto;gap:5px;padding:6px}
+#trainApp .tr-catalog-row .tr-icon-button{display:none}
+#trainApp .tr-catalog-icon{width:28px;height:28px}
+#trainApp .tr-catalog-icon .tr-icon{height:16px;width:16px}
+#trainApp .tr-catalog-name b{font-size:12px}
+#trainApp .tr-catalog-name small{font-size:9px}
+#trainApp .tr-catalog-row .tr-btn{font-size:10px;padding:5px 7px}
+#trainApp .tr-roadmap-step{padding:6px;gap:4px}
+#trainApp .tr-roadmap-step>span{width:21px;height:21px}
+#trainApp .tr-roadmap-step b{font-size:10px}
+#trainApp .tr-roadmap-step small{font-size:8px}
+#trainApp .tr-home-progress{padding:10px;gap:9px}
+#trainApp .tr-home-progress .tr-ring{width:52px;height:52px}
+#trainApp .tr-home-progress .tr-ring b{width:40px;height:40px;font-size:15px}
+#trainApp .tr-home-progress h3{font-size:18px}
+#trainApp .tr-home-progress p{font-size:10px}
+}
+@media(max-width:760px){
+#trainApp .tr-home-grid{grid-template-columns:1fr}
+#trainApp .tr-home-overview{grid-template-rows:auto auto auto}
+#trainApp .tr-roadmap{gap:3px}
+#trainApp .tr-roadmap-step{display:grid;justify-items:center;padding:5px 2px;text-align:center}
+#trainApp .tr-roadmap-step b{font-size:9px;white-space:normal;line-height:1.2}
+#trainApp .tr-roadmap-step small{display:none}
+#trainApp .tr-catalog-row{min-height:50px;grid-template-columns:29px minmax(0,1fr) 55px auto auto}
+#trainApp .tr-catalog-row .tr-icon-button{display:inline-flex}
+#trainApp .tr-home-overview{grid-template-columns:1fr}
+#trainApp .tr-course-cols{grid-template-columns:1fr}
+#trainApp .tr-related{grid-template-columns:repeat(3,minmax(0,1fr))}
+#trainApp .tr-related-label{grid-column:1/-1}
+#trainApp .tr-related-row{gap:4px;padding:5px}
+#trainApp .tr-related-row small{display:none}
+#trainApp .tr-related-row>.tr-icon{display:none}
+}
