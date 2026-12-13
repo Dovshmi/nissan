@@ -1,11 +1,20 @@
-/* V21 — Nissan training portal: local, fictional data; reference-driven role workflows. */
+/* V23 — Nissan training portal: local, fictional data; reference-driven role workflows. */
 let trToken=0,trRole='agent',trView='home',trCourse='IPVPN',trFilter='pending',trSelected='vpn',trKnowledgeFilter='open',trTeam=-1,trEmployeeQuery='',trWeekOffset=0,trNotice='',trManual=false;
 const trRoles={agent:{name:'נציג הכשרה',initial:'נ',icon:'user',label:'מסלול למידה אישי'},knowledge:{name:'מתמיע ידע',initial:'מ',icon:'book',label:'בקשות, הדרכות ותכנים'},scheduler:{name:'מתאם משמרות',initial:'ת',icon:'calendar',label:'שיבוץ ותיאום מול הסידור'},manager:{name:'אחמ״ש',initial:'א',icon:'chart',label:'בקרה וניהול הכשרות'}};
 const trProducts=[['גיבוי סלולרי','phone'],['קמעונאי','cart'],['IPVPN','network'],['BIZNET','globe'],['תמסורת מטרו','layers']];
-const trStages=['מוצרי ליבה','ומצלמות WiFi','ניטור ונתב שיחות','הרשאות','תקשוב'];
+const trStages=['מוצרי ליבה','מצלמות ו-WiFi','ניטור ונתב שיחות','הרשאות','תקשוב'];
+const trCatalog={
+ 'גיבוי סלולרי':{icon:'phone',minutes:25,level:'בסיסי',stage:0,lessons:[['עקרונות הגיבוי','חוברת','10 דק׳','היכרות עם תפקיד קישור גיבוי.'],['בדיקות קישוריות','תרגול','15 דק׳','בדיקת מעבר לקישור חלופי.']]},
+ 'קמעונאי':{icon:'cart',minutes:30,level:'בסיסי',stage:0,lessons:[['היכרות עם השירות','חוברת','15 דק׳','מיפוי סביבת שירות עסקית.'],['תרחישי שירות','תרגול','15 דק׳','זיהוי תקלות והמשך טיפול.']]},
+ 'IPVPN':{icon:'network',minutes:55,level:'מתקדם',stage:0,lessons:[['מבוא ל-IPVPN','חוברת PDF','15 דק׳','VPN ארגוני מאפשר קישור מאובטח לוגית בין אתרים על גבי תשתית ספק.'],['VRF וניתוב','חוברת PDF','20 דק׳','VRF מפריד טבלאות ניתוב. PE ו-CE מחליפים מידע בהתאם לתצורת השירות.'],['איתור תקלות ותרגול','מעבדת תרגול','20 דק׳','בדיקת ממשק, כתובת IP, טבלת ניתוב וקישוריות בין אתרים.']]},
+ 'BIZNET':{icon:'globe',minutes:35,level:'בסיסי',stage:0,lessons:[['מבוא לשירות','חוברת','15 דק׳','היכרות עם שירות אינטרנט עסקי.'],['בדיקות שירות','תרגול','20 דק׳','בדיקת קישוריות וכתובות.']]},
+ 'תמסורת מטרו':{icon:'layers',minutes:30,level:'מתקדם',stage:0,lessons:[['עקרונות תמסורת','חוברת PDF','15 דק׳','היכרות עם קישוריות Ethernet בין אתרים.'],['בדיקת ממשק וקישור','תרגול','15 דק׳','בדיקת סטטוס קישור, ממשק ותגיות VLAN.']]},
+ 'BWIFI':{icon:'wifi',minutes:45,level:'מתקדם',stage:1,lessons:[['רשת אלחוטית עסקית','חוברת PDF','15 דק׳','היכרות עם נקודות גישה, SSID ואבטחת רשת.'],['כיסוי וערוצי שידור','תרגול','15 דק׳','בדיקת עוצמת אות, עומס ערוצים והפרעות.'],['אבחון תקלות WiFi','מעבדה','15 דק׳','בדיקת חיבור לקוח וקישוריות לרשת.']]},
+ 'BCAM':{icon:'camera',minutes:40,level:'מתקדם',stage:1,lessons:[['מערכות מצלמות IP','חוברת PDF','10 דק׳','היכרות עם מצלמות רשת ותשתית תקשורת.'],['PoE וקישוריות','תרגול','15 דק׳','בדיקת אספקת מתח וקישור רשת.'],['בדיקת וידאו והקלטה','מעבדה','15 דק׳','בדיקת תקינות זרם הווידאו והקלטה.']]}
+};
 const trTeams=[{name:'צוות א׳'},{name:'צוות ב׳'},{name:'צוות ג׳'},{name:'צוות ד׳'}];
 const trBasePeople=[
-{name:'רוני',team:0,stage:0,progress:40,expected:60,exam:'none'},
+{name:'רוני',team:0,stage:0,progress:60,expected:80,exam:'none'},
 {name:'דנה',team:0,stage:1,progress:60,expected:60,exam:'passed'},
 {name:'אלון',team:0,stage:0,progress:100,expected:80,exam:'waiting'},
 {name:'איתי',team:1,stage:2,progress:80,expected:80,exam:'passed'},
@@ -22,6 +31,7 @@ const trSlots=[{day:'16/12',time:'11:00',end:'11:45',agent:true,trainer:true},{d
 let trState;
 const tr$=id=>document.getElementById(id);
 const trIcons={user:'<circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',book:'<path d="M4 5h6a3 3 0 0 1 3 3v12a4 4 0 0 0-4-3H4zM20 5h-4a3 3 0 0 0-3 3v12a4 4 0 0 1 4-3h3z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/>',chart:'<path d="M3 20h18M6 16v-5m6 5V7m6 9V3"/>',network:'<circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m10.5 8-4 7m7-7 4 7M8 18h8"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 18h4"/>',cart:'<path d="M2 3h3l3 12h11l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/>',layers:'<path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/>',check:'<path d="m5 12 4 4L19 6"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',arrow:'<path d="M20 12H4m6-6-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',alert:'<path d="m12 3 10 17H2zM12 9v4m0 3v1"/>',home:'<path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>'};
+Object.assign(trIcons,{wifi:'<path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8 16a6 6 0 0 1 8 0"/><circle cx="12" cy="20" r="1"/>',camera:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 9 5-3v12l-5-3"/><circle cx="9.5" cy="12" r="3"/>',exam:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10l2 2 4-4M8 16h8"/>',bolt:'<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>'});
 function trIcon(n){return '<svg class="tr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(trIcons[n]||trIcons.file)+'</svg>'}
 function trEsc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function trBtn(text,act,val='',cls='',icon=''){return '<button type="button" class="tr-btn '+cls+'" data-tr-act="'+act+'" data-tr-val="'+trEsc(val)+'">'+(icon?trIcon(icon):'')+'<span>'+text+'</span></button>'}
@@ -32,7 +42,7 @@ function trPanel(title,body,extra='',cls=''){return '<section class="tr-panel '+
 function trHeader(title,sub,actions=''){return '<div class="tr-main-header"><div><small>'+sub+'</small><h3>'+title+'</h3></div><div class="tr-actions">'+actions+'</div></div>'}
 function trStatus(r){const map={draft:['טרם נשלחה','blue'],new:['נשלחה','blue'],processing:['בטיפול','amber'],pending:['הועבר למתאם','teal'],scheduled:['שובץ','ok'],rejected:['לא שובץ','red'],complete:['הושלם','ok']};return trPill(...map[r.status])}
 function trResetData(){
- trState={read:{'גיבוי סלולרי':true,'קמעונאי':true},requests:[{id:'vpn',name:'הדרכת IPVPN',person:'רוני',type:'הדרכה',team:'צוות א׳',status:'draft',duration:45,trainer:'מדריך א׳',day:'',time:'',note:'',already:false},{id:'umb',name:'הדרכת UMBRELLA',person:'דנה',type:'הדרכה',team:'צוות ב׳',status:'pending',duration:45,trainer:'לא נבחר',day:'',time:'',note:'',already:false},{id:'monitor',name:'הדרכת ניטור',person:'איתי',type:'הדרכה',team:'צוות ג׳',status:'pending',duration:60,trainer:'מדריך א׳',day:'',time:'',note:'',already:true},{id:'ai',name:'AI ניטור',person:'רוני',type:'הדרכה',team:'צוות א׳',status:'scheduled',duration:60,trainer:'מדריך ב׳',day:'17/12',time:'14:30',note:'',already:false}],people:trBasePeople.map(p=>({...p})),shifts:false,checked:false,slot:0,published:false,history:false,lesson:false,requestModal:false,employeeAdded:false,exam:false};
+ trState={read:{'גיבוי סלולרי':true,'קמעונאי':true,'BIZNET':true},lessons:{'גיבוי סלולרי':[0,1],'קמעונאי':[0,1],'BIZNET':[0,1],'IPVPN':[0],'תמסורת מטרו':[0],'BWIFI':[],'BCAM':[]},lessonIndex:1,feedback:null,feedbackId:0,requests:[{id:'vpn',name:'הדרכת IPVPN',person:'רוני',type:'הדרכה',team:'צוות א׳',status:'draft',duration:45,trainer:'מדריך א׳',day:'',time:'',note:'',already:false},{id:'umb',name:'הדרכת UMBRELLA',person:'דנה',type:'הדרכה',team:'צוות ב׳',status:'pending',duration:45,trainer:'לא נבחר',day:'',time:'',note:'',already:false},{id:'monitor',name:'הדרכת ניטור',person:'איתי',type:'הדרכה',team:'צוות ג׳',status:'pending',duration:60,trainer:'מדריך א׳',day:'',time:'',note:'',already:true},{id:'ai',name:'AI ניטור',person:'רוני',type:'הדרכה',team:'צוות א׳',status:'scheduled',duration:60,trainer:'מדריך ב׳',day:'17/12',time:'14:30',note:'',already:false},{id:'wifi-s',name:'הדרכת BWIFI',person:'דנה',type:'הדרכה',team:'צוות א׳',status:'scheduled',duration:45,trainer:'מדריך ב׳',day:'14/12',time:'09:00',note:'',already:false},{id:'cam-s',name:'הדרכת BCAM',person:'יעל',type:'הדרכה',team:'צוות ב׳',status:'scheduled',duration:40,trainer:'מדריך א׳',day:'15/12',time:'10:00',note:'',already:false},{id:'net-s',name:'תרגול BIZNET',person:'דור',type:'הדרכה',team:'צוות ב׳',status:'scheduled',duration:45,trainer:'מדריך ב׳',day:'13/12',time:'11:00',note:'',already:false}],people:trBasePeople.map(p=>({...p})),shifts:false,checked:false,slot:0,published:false,history:false,lesson:false,requestModal:false,employeeAdded:false,exam:false,examScore:null};
  trRole='agent';trView='home';trCourse='IPVPN';trFilter='pending';trSelected='vpn';trKnowledgeFilter='open';trTeam=-1;trEmployeeQuery='';trWeekOffset=0;trNotice='';trManual=false;
 }
 function trFind(id){return trState.requests.find(r=>r.id===id)}
@@ -47,9 +57,17 @@ function trAvailableSlots(req){
   return {...s,agent,trainer};
  });
 }
-function trCourseProgress(name){return trState.read[name]?100:0}
-function trDone(){return trProducts.filter(([n])=>trState.read[n]).length}
-function trPercent(){return trDone()*20}
+function trCourseProgress(name){const course=trCatalog[name];return course?Math.round((trState.lessons[name]||[]).length/course.lessons.length*100):0}
+function trIsComplete(name){return trCourseProgress(name)===100}
+function trCourseSelect(name){trCourse=name;trState.lessonIndex=Math.max(0,trCatalog[name].lessons.findIndex((_,i)=>!(trState.lessons[name]||[]).includes(i)));trState.lesson=false;trView='course'}
+function trFeedback(title,before,after,detail,kind='ok'){trState.feedback={id:++trState.feedbackId,title,before:String(before),after:String(after),detail,kind}}
+function trFeedbackMarkup(f){return f?'<span class="tr-feedback-icon">'+trIcon('check')+'</span><div><b>'+trEsc(f.title)+'</b><small>'+trEsc(f.detail)+'</small></div><span class="tr-feedback-values" dir="ltr">'+trEsc(f.before)+' <i>→</i> <strong>'+trEsc(f.after)+'</strong></span>':''}
+function trExamReady(){return trDone()===trProducts.length}
+function trCourseCard(name,preview=false){let c=trCatalog[name],p=trCourseProgress(name);return '<div class="tr-course-card '+(name==='IPVPN'?'featured':'')+(preview?' preview':'')+'"><div class="tr-course-top"><span class="tr-courseicon">'+trIcon(c.icon)+'</span><div><b>'+name+'</b><small>'+c.lessons.length+' פריטים · '+c.minutes+' דק׳ · '+c.level+'</small></div><strong class="tr-course-percent">'+(preview?'':p+'%')+'</strong></div>'+ (preview?'<div class="tr-preview-label">'+trIcon('lock')+' שלב 2 · תצוגה מקדימה</div>':trBar(p))+'<div class="tr-course-actions">'+trBtn(preview?'הצג תוכן':'פתח','course',name,name==='IPVPN'?'primary':'')+(preview?'':trBtn('הדרכה','request',name,'','calendar'))+'</div></div>'}
+function trExamPanel(){let ready=trExamReady();return '<div class="tr-exam-card"><span class="tr-courseicon">'+trIcon('exam')+'</span><div><strong>מבחן רמה 1</strong><small>'+ (trState.exam?'בקשת מבחן נשלחה':ready?'כל תנאי הלמידה הושלמו':'תנאי למבחן: '+trDone()+' מתוך '+trProducts.length+' מוצרי ליבה')+'</small></div>'+trPill(trState.exam?'ממתין לתיאום':ready?'זמין':'נעול',trState.exam?'purple':ready?'ok':'amber')+trBtn('פרטי מבחן','exam','','','arrow')+'</div>'}
+
+function trDone(){return trProducts.filter(([n])=>trIsComplete(n)).length}
+function trPercent(){return Math.round(trDone()/trProducts.length*100)}
 function trPeople(){return trState.people.filter(p=>p.role==='נציג הכשרה').map(p=>p.name==='רוני'?{...p,progress:trPercent(),exam:trState.exam?'waiting':p.exam}:p)}
 function trAverage(a,fn){return a.length?Math.round(a.reduce((s,p)=>s+fn(p),0)/a.length*10)/10:0}
 function trOverall(p){return (p.stage*100+p.progress)/5}
@@ -60,24 +78,34 @@ function trRow(r,selected=false){return '<button class="tr-queue-row '+(selected
 function trLearner(){
  let total=trPercent(),count=trDone(),vpn=trFind('vpn');
  if(trView==='course'){
-  const done=trCourseProgress(trCourse),title=trEsc(trCourse);
-  return trHeader(title,'מוצרי ליבה / חומר לימוד',trBtn('חזרה לציר הזמן','nav','home','','arrow'))
-   +'<div class="tr-course-overview"><span>התקדמות בקורס</span><b dir="ltr">'+done+'%</b>'+trBar(done)+'</div>'
-   +'<div class="tr-columns tr-course-cols">'+trPanel('נושאים בקורס','<div class="tr-topic selected">'+trIcon('book')+'<div><b>מבוא והיכרות</b><small>1 פריט לימוד</small></div>'+(done?trIcon('check'):'')+'</div><div class="tr-topic locked">'+trIcon('lock')+'<div><b>יתר הנושאים</b><small>לפי תוכנית ההכשרה</small></div></div>')+trPanel('חוברת הלימוד','<div class="tr-pdf"><span class="tr-pdf-icon">PDF</span><div><b>'+title+' – חוברת לימוד</b><small>חומר לימוד לדוגמה · פריט 1 מתוך 1</small></div>'+trBtn('פתח חוברת','material','','','file')+'</div>'+(trState.lesson?'<div class="tr-document tr-reveal"><b>'+title+' · דוגמת חומר לימוד</b><div class="tr-doc-lines"><i></i><i></i><i></i></div><small>המחשת מסמך בלבד, ללא חומר פנימי</small></div>':'')+'<div class="tr-read-row"><span>'+(done?'1 מתוך 1 פריטים הושלמו':'0 מתוך 1 פריטים הושלמו')+'</span>'+trBtn(done?'קראתי ✓':'קראתי','read',trCourse,done?'success':'primary','check')+'</div>')+'</div>'
-   +trFocus(done?'הקריאה נרשמה בכרטיס ההכשרה':'למידה עצמאית עם תיעוד','שלב מוצרי הליבה: '+count+' מתוך 5 מוצרים הושלמו · '+total+'%','book');
+  const c=trCatalog[trCourse],idx=trState.lessonIndex,lesson=c.lessons[idx],progress=trCourseProgress(trCourse),done=(trState.lessons[trCourse]||[]).includes(idx),preview=c.stage===1;
+  const topics=c.lessons.map(([n,type,time],i)=>'<button class="tr-topic tr-lesson-topic '+(i===idx?'selected':'')+'" data-tr-act="lesson" data-tr-val="'+i+'"><span class="tr-topic-symbol">'+trIcon((trState.lessons[trCourse]||[]).includes(i)?'check':type.includes('PDF')?'file':'book')+'</span><div><b>'+n+'</b><small>'+type+' · '+time+'</small></div>'+trPill((trState.lessons[trCourse]||[]).includes(i)?'הושלם':i===idx?'נבחר':'ללמידה',(trState.lessons[trCourse]||[]).includes(i)?'ok':'blue')+'</button>').join('');
+  return trHeader(trCourse,preview?'שלב 2 · תצוגה מקדימה':'שלב 1 · מוצרי ליבה',trBtn('חזרה למסלול','nav','home','','arrow'))
+   +'<div class="tr-course-banner"><span class="tr-courseicon">'+trIcon(c.icon)+'</span><div><b>'+trCourse+'</b><small>'+c.lessons.length+' פריטי לימוד · '+c.minutes+' דקות · '+c.level+'</small></div><div class="tr-course-progress-box"><strong>'+progress+'%</strong>'+trBar(progress)+'<small>'+(trState.lessons[trCourse]||[]).length+' מתוך '+c.lessons.length+' פריטים</small></div></div>'
+   +'<div class="tr-columns tr-course-cols">'+trPanel('תוכנית הקורס',topics)+trPanel(lesson[0],'<div class="tr-pdf tr-material-header"><span class="tr-pdf-icon">'+(lesson[1].includes('PDF')?'PDF':trIcon('book'))+'</span><div><b>'+lesson[0]+'</b><small>'+lesson[1]+' · '+lesson[2]+' · תוכן המחשה</small></div>'+trBtn(trState.lesson?'סגור תצוגה':'פתח חומר','material','','','file')+'</div>'
+   +(trState.lesson?'<div class="tr-document tr-reveal"><span class="tr-document-kicker">TRAINING NOTE / '+trCourse+'</span><h3>'+lesson[0]+'</h3><p>'+lesson[3]+'</p><div class="tr-diagram">'+[c.icon,'network','check'].map((ic,i)=>'<span>'+trIcon(ic)+'</span>'+(i<2?'<i></i>':'')).join('')+'</div><small>תוכן מקצועי כללי להמחשה, לא חומר פנימי של בזק.</small></div>':'<div class="tr-document-placeholder">'+trIcon('file')+'<span>פתח את החומר כדי לראות את פריט הלימוד</span></div>')
+   +'<div class="tr-read-row"><span>'+(preview?'הלמידה בשלב הבא נעולה עד עמידה בתנאי המעבר':done?'פריט הלימוד הושלם':'סמן לאחר קריאת החומר')+'</span>'+(preview?trPill('תצוגה מקדימה','purple'):trBtn(done?'קראתי ✓':'קראתי','read',trCourse,done?'success':'primary','check'))+'</div>')+'</div>'
+   +trFocus(preview?'הצצה לשלב הבא':'התקדמות שנשמרת לכל פריט',preview?'BWIFI ו-BCAM מוצגים כחלק משלב 2; אין שינוי בהתקדמות בשלב הנעול.':count+' מתוך 5 מוצרי ליבה הושלמו · '+total+'% מהשלב','book');
+ }
+ if(trView==='exam'){
+  let ready=trExamReady();
+  return trHeader('מבחן רמה 1','שער מעבר לאחר מוצרי הליבה · תנאים להמחשה',trBtn('חזרה למסלול','nav','home','','arrow'))
+   +'<div class="tr-exam-hero"><span class="tr-exam-emblem">'+trIcon('exam')+'</span><div><small>LEVEL 01 / KNOWLEDGE CHECK</small><h3>'+(trState.exam?'בקשה למבחן נשלחה':ready?'מוכן למבחן רמה 1':'נדרש להשלים את מוצרי הליבה')+'</h3><p>המבחן נפרד מהקורסים ואינו נספר במכנה ההתקדמות.</p></div>'+trPill(trState.exam?'ממתין לתיאום':ready?'זמין':'נעול',ready?'ok':'amber')+'</div>'
+   +'<div class="tr-columns tr-exam-cols">'+trPanel('תנאי סף · '+count+'/5','<div class="tr-exam-checks">'+trProducts.map(([n])=>'<div>'+trIcon(trIsComplete(n)?'check':'lock')+'<b>'+n+'</b>'+trPill(trIsComplete(n)?'הושלם':'נדרש להשלים',trIsComplete(n)?'ok':'amber')+'</div>').join('')+'</div>')
+   +trPanel('תהליך המבחן','<div class="tr-detail"><div class="tr-exam-steps"><div>'+trIcon('book')+' השלמת חומרי לימוד</div><div>'+trIcon('calendar')+' בקשת מבחן ותיאום מועד</div><div>'+trIcon('exam')+' מבחן ותיעוד תוצאה</div><div>'+trIcon('lock')+' מעבר לשלב הבא לאחר עמידה בתנאים</div></div>'+(trState.exam?trFocus('הבקשה ממתינה לתיאום','מתמיע הידע רואה בקשת מבחן חדשה, והאחמ״ש רואה את הנציג כממתין למבחן.','check'):ready?trBtn('שליחת בקשת מבחן','examRequest','','primary','calendar'):trPill('בקשה תיפתח לאחר השלמת 5/5','amber'))+'</div>')+'</div>';
  }
  if(trView==='mytraining'){
   let req=trState.requests.filter(r=>r.person==='רוני'&&r.status!=='draft'),scheduled=req.filter(r=>r.status==='scheduled');
-  return trHeader('ההדרכות שלי','מעקב אישי אחר בקשות ומועדים',trBtn('חזרה למסלול','nav','home','','arrow'))+
+  return trHeader('ההדרכות שלי','בקשות ומועדים אישיים',trBtn('חזרה למסלול','nav','home','','arrow'))+
    (vpn.status==='scheduled'?'<div class="tr-success-hero tr-reveal"><div class="tr-success-icon">'+trIcon('check')+'</div><div><small>הבקשה שלך שובצה בהצלחה</small><h3>הדרכת IPVPN</h3><div class="tr-event-meta">'+trIcon('calendar')+' '+vpn.day+' · '+vpn.time+' · '+vpn.duration+' דקות</div></div>'+trPill('נקבע מועד','ok')+'</div>'+trJourney(vpn):'')
-   +trPanel('ההדרכות והבקשות שלי · '+req.length,req.map(r=>'<div class="tr-item"><span class="tr-courseicon">'+trIcon('calendar')+'</span><div class="tr-item-copy"><b>'+trEsc(r.name)+'</b><small>'+(r.status==='scheduled'?r.day+' · '+r.time+' · '+r.duration+' דקות':'בקשה לטיפול · '+r.duration+' דקות')+'</small></div>'+trStatus(r)+'</div>').join('')||'<div class="tr-empty">אין עדיין בקשות</div>')
-   +trFocus('ריכוז כל המועדים במקום אחד',scheduled.length+' הדרכות עם מועד · '+(req.length-scheduled.length)+' בקשות שטרם נקבע להן מועד','calendar');
+   +trPanel('ההדרכות והבקשות שלי · '+req.length,req.map(r=>'<div class="tr-item"><span class="tr-courseicon">'+trIcon(r.type==='מבחן'?'exam':'calendar')+'</span><div class="tr-item-copy"><b>'+trEsc(r.name)+'</b><small>'+(r.status==='scheduled'?r.day+' · '+r.time+' · '+r.duration+' דקות':'בקשה לטיפול · '+r.duration+' דקות')+'</small></div>'+trStatus(r)+'</div>').join('')||'<div class="tr-empty">אין עדיין בקשות</div>')
+   +trFocus('ריכוז כל המועדים במקום אחד',scheduled.length+' עם מועד · '+(req.length-scheduled.length)+' בקשות ללא מועד','calendar');
  }
- const cards=trProducts.map(([name,ic])=>{let p=trCourseProgress(name);return '<div class="tr-course-card '+(name==='IPVPN'?'featured':'')+'"><div class="tr-course-top"><span class="tr-courseicon">'+trIcon(ic)+'</span><div><b>'+name+'</b><small>'+(p?'הושלם':'טרם הושלם')+'</small></div><strong class="tr-course-percent">'+p+'%</strong></div>'+trBar(p)+'<div class="tr-course-actions">'+trBtn('פתח','course',name,name==='IPVPN'?'primary':'')+trBtn('הדרכה','request',name,'','calendar')+'</div></div>'}).join('');
  return trHeader('רוני, צהריים טובים','נציג הכשרה · מסלול 12 חודשים',trBtn('ההדרכות שלי','nav','mytraining','','calendar'))
  +'<div class="tr-stage-strip">'+trStages.map((s,i)=>'<div class="'+(i===0?'active':'')+'"><i></i><span>'+(i?trIcon('lock'):'')+s+'</span></div>').join('')+'</div>'
- +'<div class="tr-learning-hero"><div class="tr-ring" style="--p:'+total+'%"><b>'+total+'%</b></div><div><small>שלב 1 מתוך 5 · חודשים 1–3</small><h3>מוצרי ליבה</h3><p>'+count+' מתוך 5 קורסים הושלמו</p></div>'+trBtn(trState.exam?'בקשה למבחן נשלחה':total===100?'מוכן למבחן':'מבחן לאחר 5/5 קורסים','exam','',total===100?'primary':'muted','lock')+'</div>'
- +'<div class="tr-course-grid">'+cards+'</div>'
+ +'<div class="tr-learning-hero"><div class="tr-ring" style="--p:'+total+'%"><b>'+total+'%</b></div><div><small>שלב 1 מתוך 5 · חודשים 1–3</small><h3>מוצרי ליבה</h3><p>'+count+' מתוך 5 קורסים הושלמו</p></div>'+trBtn('מבחן רמה 1','exam','',trExamReady()?'primary':'','exam')+'</div>'
+ +'<div class="tr-course-grid">'+trProducts.map(([n])=>trCourseCard(n)).join('')+trExamPanel()+'</div>'
+ +'<div class="tr-next-heading"><b>בהמשך המסלול</b><span>'+trIcon('lock')+' שלב 2 · תצוגה מקדימה</span></div><div class="tr-course-grid tr-next-grid">'+trCourseCard('BWIFI',true)+trCourseCard('BCAM',true)+'</div>'
  +(trState.requestModal?'<div class="tr-modal"><div class="tr-modal-card"><span class="tr-courseicon">'+trIcon('calendar')+'</span><h3>בקשת הדרכה · '+trEsc(trCourse)+'</h3><p>רוני · '+(trCourse==='IPVPN'?45:60)+' דקות<br>הבקשה תועבר למתמיע ידע ותתואם מול המשמרת.</p><label>הערה למתמיע הידע</label><input class="tr-input" id="trRequestNote" placeholder="הערה אופציונלית" maxlength="100"><div class="tr-actions">'+trBtn('שליחת בקשה','sendRequest','','primary','check')+trBtn('ביטול','closeRequest')+'</div></div></div>':'');
 }
 function trWeek(){
@@ -107,6 +135,7 @@ function trScheduler(){
  +(req.status==='pending'?'<div class="tr-checkline">'+trIcon('clock')+'<span>בדיקת זמינות מול המשמרות</span>'+trBtn('בדיקה','checkSlot',req.id,'tiny '+(trState.checked?'success':''))+'</div>'+(trState.checked?'<div class="tr-slot-list tr-reveal">'+trAvailableSlots(req).map((s,i)=>'<div class="tr-slot-row '+(s.agent&&s.trainer?'available':'unavailable')+'"><div><b>'+s.day+' · '+s.time+'</b><small>'+(!s.agent?'הנציג בהדרכה אחרת':!s.trainer?'המדריך לא זמין':'נציג ומדריך זמינים')+'</small></div>'+(s.agent&&s.trainer?trBtn(trState.slot===i?'נבחר ✓':'בחר','slot',String(i),'success','check'):trPill('לא זמין','amber'))+'</div>').join('')+'</div>':trFocus('לפני קביעת מועד','ייבוא סידור ובדיקת חלון משותף לנציג ולמדריך','calendar'))+(req.already?trPill('הנציג כבר עבר את ההדרכה','amber'):'')+'<div class="tr-actions">'+trBtn('שובץ','schedule',req.id,'success','check')+trBtn('לא שובץ','reject',req.id,'danger')+'</div>':'<div class="tr-success-hero compact"><div class="tr-success-icon">'+trIcon(req.status==='scheduled'?'check':'alert')+'</div><div><h3>'+(req.status==='scheduled'?'מועד נקבע':'לא שובץ')+'</h3><small>'+(req.status==='scheduled'?req.day+' · '+req.time+' · '+req.duration+' דקות':'הבקשה תועדה')+'</small></div></div>'+trJourney(req))+'</div>':'<div class="tr-empty">בחר בקשה מהרשימה</div>')+'</div>'
  +(trState.published?trFocus('סידור הדוגמה מוכן לפרסום','הדרכות ששובצו מוצגות גם ביומן מתמיע הידע ובאזור האישי של הנציג.','check'):'');
 }
+function trImpact(title,before,after,note){return '<div class="tr-impact"><span>'+title+'</span><div dir="ltr"><b>'+before+'</b><i>→</i><strong>'+after+'</strong></div><small>'+note+' · מתחילת ההדגמה</small></div>'}
 function trManager(){
  let m=trSummary();
  if(trView==='people'){
@@ -114,14 +143,14 @@ function trManager(){
   return trHeader('ניהול נציגים ומנהלים','אחמ״ש · שיוך והרשאות להמחשה',trBtn('חזרה לתמונת מצב','nav','overview','','arrow'))
   +'<div class="tr-columns tr-admin-cols">'+trPanel('שיוך עובד והגדרת תפקיד','<div class="tr-detail"><label>1. חפש עובד בארגון</label><div class="tr-search-row"><input id="trEmployeeSearch" class="tr-input" placeholder="שם עובד לדוגמה" value="'+trEsc(trEmployeeQuery)+'">'+trBtn('חפש','searchPerson','','','search')+'</div><div class="tr-directory">'+(trState.employeeAdded?'✓ עובד דוגמה נוסף בהצלחה':trEmployeeQuery?'תוצאת דוגמה: '+trEsc(trEmployeeQuery):'חיפוש לדוגמה בספר הכתובות')+'</div><div class="tr-fields"><label>2. צוות<select id="trEmployeeTeam">'+trTeams.map((t,i)=>'<option value="'+i+'">'+t.name+'</option>').join('')+'</select></label><label>3. תחילת הכשרה<input type="date" id="trEmployeeDate" value="2026-12-13"></label></div><div class="tr-admin-buttons">'+trBtn('הוסף כנציג','addPerson','נציג הכשרה','primary','user')+trBtn('הוסף כמנהל צוות','addPerson','מנהל צוות')+trBtn('הוסף כמדריך','addPerson','מדריך')+trBtn('הגדר כמתמיע ידע','addPerson','מתמיע ידע')+'</div></div>')+trPanel('עובדים במערכת · '+trState.people.length,'<div class="tr-admin-list"><table class="tr-table"><thead><tr><th>עובד</th><th>צוות</th><th>תפקיד</th></tr></thead><tbody>'+matches.map(p=>'<tr><td><b>'+trEsc(p.name)+'</b></td><td>'+trTeams[p.team].name+'</td><td>'+trEsc(p.role)+'</td></tr>').join('')+'</tbody></table></div>')+'</div>';
  }
- if(trView==='team'&&trTeam>=0){const team=m.teams[trTeam];return trHeader(team.name+' · תמונת מצב','מעקב אחרי נציגים והפער מהצפי',trBtn('חזרה לכל הצוותים','nav','overview','','arrow'))+trPanel('התקדמות בשלב הנוכחי · '+team.size+' נציגים',team.list.map(p=>'<div class="tr-team-person"><span class="tr-courseicon">'+trIcon('user')+'</span><div><b>'+p.name+'</b><small>'+trStages[p.stage]+' · צפי '+p.expected+'%</small></div><div class="tr-person-progress">'+trBar(p.progress)+'<small>'+p.progress+'% בפועל</small></div>'+trPill(p.progress<p.expected?'באיחור':p.progress===p.expected?'בקצב':'מעל הצפי',p.progress<p.expected?'amber':'ok')+'</div>').join('')||'<div class="tr-empty">אין נציגים בצוות</div>')+trFocus('בקרה לפי ציר זמן',trTeam===0?'רוני השלים '+trDone()+' מתוך 5 מוצרי ליבה: '+trPercent()+'% מול צפי 60%.':team.list.filter(p=>p.progress<p.expected).length+' מתוך '+team.size+' נציגים מתחת לצפי בשלב הנוכחי.','chart');}
+ if(trView==='team'&&trTeam>=0){const team=m.teams[trTeam];return trHeader(team.name+' · תמונת מצב','מעקב אחרי נציגים והפער מהצפי',trBtn('חזרה לכל הצוותים','nav','overview','','arrow'))+trPanel('התקדמות בשלב הנוכחי · '+team.size+' נציגים',team.list.map(p=>'<div class="tr-team-person"><span class="tr-courseicon">'+trIcon('user')+'</span><div><b>'+p.name+'</b><small>'+trStages[p.stage]+' · צפי '+p.expected+'%</small></div><div class="tr-person-progress">'+trBar(p.progress)+'<small>'+p.progress+'% בפועל</small></div>'+trPill(p.progress<p.expected?'באיחור':p.progress===p.expected?'בקצב':'מעל הצפי',p.progress<p.expected?'amber':'ok')+'</div>').join('')||'<div class="tr-empty">אין נציגים בצוות</div>')+trFocus('בקרה לפי ציר זמן',trTeam===0?'רוני השלים '+trDone()+' מתוך 5 מוצרי ליבה: '+trPercent()+'% מול צפי 80%.':team.list.filter(p=>p.progress<p.expected).length+' מתוך '+team.size+' נציגים מתחת לצפי בשלב הנוכחי.','chart');}
  if(trView==='funnel')return trHeader('התפלגות שלבי הכשרה','אחמ״ש · כל נציג נספר בשלב הנוכחי שלו',trBtn('חזרה לתמונת מצב','nav','overview','','arrow'))+trPanel('משפך שלבים · '+m.people.length+' נציגים','<div class="tr-funnel">'+trStages.map((t,i)=>'<div><span>'+t+'</span>'+trBar(m.people.length?m.stageCounts[i]/m.people.length*100:0)+'<b>'+m.stageCounts[i]+'</b></div>').join('')+'</div>')+trFocus('נתון מחושב מהנציגים','סכום כל השלבים שווה למספר הנציגים הפעילים במסלול.','chart');
  return trHeader('תמונת מצב הכשרה','אחמ״ש · בקרה רוחבית על המוקד',trBtn('ניהול נציגים','nav','people','','user')+trBtn('משפך שלבים','nav','funnel','','chart'))
  +'<div class="tr-metrics four">'+trMetric('התקדמות במסלול',m.progress+'%','blue','ממוצע כלל הנציגים')+trMetric('עברו מבחן החודש',m.passed.length,'ok')+trMetric('ממתינים למבחן',m.waiting.length,'purple')+trMetric('באיחור מול הצפי',m.late.length,'amber')+'</div>'
  +'<div class="tr-columns tr-manager-cols">'+trPanel('צוותים · '+m.teams.length,'<div class="tr-team-grid">'+m.teams.map((t,i)=>'<button class="tr-team-card" data-tr-act="team" data-tr-val="'+i+'"><div><b>'+t.name+'</b><strong>'+t.size+' <small>נציגים</small></strong></div>'+trBar(t.progress)+'<small>התקדמות במסלול · '+t.progress+'% '+trIcon('arrow')+'</small></button>').join('')+'</div>')+trPanel('דורש תשומת לב · '+m.late.length,m.late.map(p=>'<div class="tr-alert-row">'+trIcon('alert')+'<div><b>'+p.name+'</b><small>'+trStages[p.stage]+' · בפועל '+p.progress+'%, צפי '+p.expected+'%</small></div>'+trBtn('לצוות','team',String(p.team),'tiny')+'</div>').join('')||'<div class="tr-empty">כל הנציגים בקצב או מעל הצפי</div>')+'</div>'
- +trFocus('תמונת מצב אחת למוקד',m.people.length+' נציגים · '+m.teams.length+' צוותים · '+m.late.length+' נציגים מתחת לצפי בשלב הנוכחי','chart');
+ +'<div class="tr-impact-grid">'+trImpact('נציגים מתחת לצפי',trBasePeople.filter(p=>p.progress<p.expected).length,m.late.length,'פחות פערי הכשרה')+trImpact('ממתינים למבחן',trBasePeople.filter(p=>p.exam==='waiting').length,m.waiting.length,'בקשת מבחן חדשה')+trImpact('התקדמות צוות א׳',trAverage(trBasePeople.filter(p=>p.team===0),trOverall)+'%',m.teams[0].progress+'%','ממוצע מסלול מלא')+'</div>';
 }
-const trNavigation={agent:[['home','ציר זמן','home'],['course','מוצרי למידה','book'],['mytraining','ההדרכות שלי','calendar']],knowledge:[['work','בקשות הדרכה','book'],['calendar','יומן שבועי','calendar'],['coverage','כיסוי הכשרות','chart'],['history','היסטוריה','clock']],scheduler:[['assign','שיבוץ הדרכות','calendar'],['import','יבוא משמרות','file'],['published','סידור לפרסום','check']],manager:[['overview','תמונת מצב','chart'],['funnel','משפך שלבים','layers'],['people','ניהול נציגים','user']]};
+const trNavigation={agent:[['home','ציר זמן','home'],['course','מוצרי למידה','book'],['exam','מבחן רמה 1','exam'],['mytraining','ההדרכות שלי','calendar']],knowledge:[['work','בקשות הדרכה','book'],['calendar','יומן שבועי','calendar'],['coverage','כיסוי הכשרות','chart'],['history','היסטוריה','clock']],scheduler:[['assign','שיבוץ הדרכות','calendar'],['import','יבוא משמרות','file'],['published','סידור לפרסום','check']],manager:[['overview','תמונת מצב','chart'],['funnel','משפך שלבים','layers'],['people','ניהול נציגים','user']]};
 function trRender(role=trRole,view=trView){
  trRole=role;trView=view;const info=trRoles[role];
  document.querySelectorAll('[data-tr-role]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.trRole===role)));
@@ -130,41 +159,44 @@ function trRender(role=trRole,view=trView){
  tr$('trContent').scrollTop=0;tr$('trContent').innerHTML='<div class="tr-screen tr-fade">'+(role==='agent'?trLearner():role==='knowledge'?trKnowledge():role==='scheduler'?trScheduler():trManager())+'</div>';
  tr$('trNotice').textContent=trNotice||info.label;
  tr$('trainApp').dataset.role=role;
+ const feedback=tr$('trFeedback');if(feedback){const f=trState.feedback;if(f&&feedback.dataset.event!==String(f.id)){feedback.dataset.event=String(f.id);feedback.innerHTML=trFeedbackMarkup(f);feedback.hidden=false;feedback.classList.remove('tr-feedback-enter');void feedback.offsetWidth;feedback.classList.add('tr-feedback-enter')}else if(!f){feedback.hidden=true;feedback.dataset.event=''}}
 }
-function trSwitch(role){trState.requestModal=false;trNotice='';trState.checked=false;trRole=role;trView={agent:'home',knowledge:'work',scheduler:'assign',manager:'overview'}[role];if(role==='scheduler')trFilter='pending';trRender()}
+function trSwitch(role){trState.feedback=null;trState.requestModal=false;trNotice='';trState.checked=false;trRole=role;trView={agent:'home',knowledge:'work',scheduler:'assign',manager:'overview'}[role];if(role==='scheduler')trFilter='pending';trRender()}
 function trAct(a,v=''){
  const r=trFind(v);trNotice='';
  switch(a){
  case 'nav':
   if(trRole==='scheduler'&&v==='import'){trAct('importShifts');return}
   if(trRole==='scheduler'&&v==='published'){trAct('publish');return}
-  if(trRole==='agent'&&v==='course'){trCourse='IPVPN';trState.lesson=false;}
+  if(trRole==='agent'&&v==='course'){trCourseSelect('IPVPN');break;}
   trView=v;break;
- case 'course':trCourse=v;trView='course';trState.lesson=false;break;
+ case 'course':if(trCatalog[v])trCourseSelect(v);break;
+ case 'lesson':trState.lessonIndex=Number(v);trState.lesson=false;break;
  case 'material':trState.lesson=!trState.lesson;break;
- case 'read':trState.read[v]=!trState.read[v];trNotice=trState.read[v]?'התקדמות נשמרה בהדגמה ✓':'סימון הקריאה בוטל';break;
+ case 'read':{if(!trCatalog[v]||trCatalog[v].stage!==0)break;let arr=trState.lessons[v],i=trState.lessonIndex,before=trCourseProgress(v),oldTotal=trPercent();if(arr.includes(i)){if(trState.exam){trNotice='לא ניתן לבטל השלמה לאחר שליחת בקשת מבחן';break}trState.lessons[v]=arr.filter(n=>n!==i)}else{if(!trState.lesson){trNotice='פתח את החומר לפני סימון קריאה';break}arr.push(i)}trState.read[v]=trIsComplete(v);trNotice='התקדמות עודכנה · '+v+' · '+trCourseProgress(v)+'%';trFeedback(v+' · פריט לימוד עודכן',before+'%',trCourseProgress(v)+'%',oldTotal!==trPercent()?'מוצרי ליבה: '+oldTotal+'% → '+trPercent()+'%':'ההתקדמות בקורס נשמרה');break}
  case 'request':trCourse=v;trState.requestModal=true;break;
  case 'closeRequest':trState.requestModal=false;break;
- case 'sendRequest':{let req=trFind('vpn');if(trCourse!=='IPVPN'||req.status!=='draft'){req={...trFind('vpn'),id:'req'+trState.requests.length,name:'הדרכת '+trCourse};trState.requests.push(req)}req.status='new';req.duration=trCourse==='IPVPN'?45:60;req.note=tr$('trRequestNote')?.value||'';trSelected=req.id;trState.requestModal=false;trNotice='בקשה נשלחה למתמיע ידע ✓';break}
- case 'exam':if(trProducts.every(([n])=>trState.read[n])){trState.exam=true;trNotice='בקשת מבחן נשלחה בהדגמה'}else trNotice='בקשת מבחן נפתחת לאחר השלמת כל מוצרי הליבה';break;
+ case 'sendRequest':{let before=trCount('new');let req=trFind('vpn');if(trCourse!=='IPVPN'||req.status!=='draft'){req={...trFind('vpn'),id:'req'+trState.requests.length,name:'הדרכת '+trCourse,day:'',time:''};trState.requests.push(req)}req.status='new';req.duration=trCourse==='IPVPN'?45:60;req.note=tr$('trRequestNote')?.value||'';trSelected=req.id;trState.requestModal=false;trNotice='בקשה נשלחה למתמיע ידע ✓';trFeedback('בקשת '+trCourse+' נשלחה',before,trCount('new'),'בקשות חדשות בתור מתמיע הידע');break}
+ case 'exam':trView='exam';break;
+ case 'examRequest':if(trExamReady()&&!trState.exam){let before=trCount('new');trState.exam=true;trState.requests.push({id:'level1',name:'מבחן רמה 1',person:'רוני',type:'מבחן',team:'צוות א׳',status:'new',duration:60,trainer:'לא נבחר',day:'',time:'',note:'כל חמשת מוצרי הליבה הושלמו',already:false});trNotice='בקשת מבחן רמה 1 נשלחה';trFeedback('נפתחה בקשת מבחן',before,trCount('new'),'בקשה חדשה בתור מתמיע הידע');}break;
  case 'newReq':trState.requestModal=true;break;
- case 'createReq':{const n=tr$('trRequestNote')?.value?.trim()||'רענון מקצועי';const req={...trFind('vpn'),id:'req'+trState.requests.length,name:n,status:'new',person:'נציג דוגמה'};trState.requests.push(req);trSelected=req.id;trState.requestModal=false;trNotice='בקשה נוספה לתור';break}
+ case 'createReq':{const n=tr$('trRequestNote')?.value?.trim()||'רענון מקצועי';const req={...trFind('vpn'),id:'req'+trState.requests.length,name:n,status:'new',person:'נציג דוגמה',day:'',time:''};trState.requests.push(req);trSelected=req.id;trState.requestModal=false;trNotice='בקשה נוספה לתור';break}
  case 'selectReq':trSelected=v;trState.checked=false;if(trRole==='knowledge'&&trView==='calendar'){trView='work';trKnowledgeFilter='all'}break;
  case 'knowledgeFilter':trKnowledgeFilter=v;break;
  case 'week':trWeekOffset=v==='0'?0:Math.max(-1,Math.min(1,trWeekOffset+Number(v)));break;
- case 'process':if(r){if(r.status!=='new')break;r.status='processing';trSelected=r.id;trNotice='הבקשה בטיפול מתמיע הידע'}break;
- case 'forward':if(r){if(r.status!=='processing')break;r.status='pending';trSelected=r.id;trNotice='ההדרכה הועברה למתאם המשמרות ✓'}break;
+ case 'process':if(r){if(r.status!=='new')break;r.status='processing';trSelected=r.id;trNotice='הבקשה בטיפול מתמיע הידע';trFeedback(r.name,'נשלחה','בטיפול','הבקשה הוקצתה לטיפול')}break;
+ case 'forward':if(r){if(r.status!=='processing')break;let before=trCount('pending');r.status='pending';trSelected=r.id;trNotice='ההדרכה הועברה למתאם המשמרות ✓';trFeedback('בקשות ממתינות לשיבוץ',before,trCount('pending'),r.name+' נוספה לתור המתאם')}break;
  case 'filter':trFilter=v;trState.checked=false;break;
- case 'importShifts':trState.shifts=true;trNotice='סידור משמרות לדוגמה נטען · אין יבוא אמיתי';break;
- case 'checkSlot':if(!trState.shifts){trNotice='טען סידור משמרות לפני בדיקת זמינות';break}trState.checked=true;trState.slot=trAvailableSlots(r).findIndex(s=>s.agent&&s.trainer);trNotice=trState.slot>=0?'נמצא חלון משותף מתאים':'לא נמצא חלון זמין';break;
+ case 'importShifts':if(!trState.shifts){trState.shifts=true;trNotice='סידור משמרות לדוגמה נטען';trFeedback('סידור עבודה נטען','0','3','שלושה חלונות מועמדים לבדיקה · סידור מדומה')}break;
+ case 'checkSlot':if(!trState.shifts){trNotice='טען סידור משמרות לפני בדיקת זמינות';break}trState.checked=true;trState.slot=trAvailableSlots(r).findIndex(s=>s.agent&&s.trainer);trNotice=trState.slot>=0?'נמצא חלון משותף מתאים':'לא נמצא חלון זמין';trFeedback('בדיקת זמינות הושלמה',trSlots.length,trAvailableSlots(r).filter(s=>s.agent&&s.trainer).length,'חלונות שנבדקו → חלונות מתאימים');break;
  case 'slot':if(trAvailableSlots(trFind(trSelected))[Number(v)]?.agent&&trAvailableSlots(trFind(trSelected))[Number(v)]?.trainer)trState.slot=Number(v);break;
- case 'schedule':if(r&&r.status==='pending'){if(!trState.checked){trNotice='בצע בדיקת זמינות לפני שיבוץ';break}r.status='scheduled';const slot=trAvailableSlots(r)[trState.slot];if(!slot||!slot.agent||!slot.trainer){r.status='pending';trNotice='אין חלון מתאים לשיבוץ';break}r.day=slot.day;r.time=slot.time;r.schedulingNote=tr$('trSchedNote')?.value||'';trFilter='scheduled';trState.checked=false;trNotice='מועד נקבע · '+r.day+' '+r.time+' ✓'}break;
+ case 'schedule':if(r&&r.status==='pending'){if(!trState.checked){trNotice='בצע בדיקת זמינות לפני שיבוץ';break}let before=trCount('pending');r.status='scheduled';const slot=trAvailableSlots(r)[trState.slot];if(!slot||!slot.agent||!slot.trainer){r.status='pending';trNotice='אין חלון מתאים לשיבוץ';break}r.day=slot.day;r.time=slot.time;r.schedulingNote=tr$('trSchedNote')?.value||'';trFilter='scheduled';trState.checked=false;trNotice='מועד נקבע · '+r.day+' '+r.time+' ✓';trFeedback('בקשות ממתינות לשיבוץ',before,trCount('pending'),r.name+' · '+r.day+' '+r.time)}break;
  case 'reject':if(r&&r.status==='pending'){r.status='rejected';trFilter='rejected';trNotice='הבקשה סומנה כלא שובצה'}break;
  case 'publish':trState.published=true;trNotice='סידור דוגמה הוכן לפרסום · לא נשלח דבר';break;
  case 'team':trTeam=Number(v);trView='team';break;
  case 'appointments':trSwitch('scheduler');trFilter='scheduled';trNotice='תצוגת זימונים ששובצו';break;
  case 'searchPerson':trEmployeeQuery=tr$('trEmployeeSearch')?.value.trim()||'';break;
- case 'addPerson':{const name=trEmployeeQuery||tr$('trEmployeeSearch')?.value.trim();if(!name){trNotice='חפש עובד דוגמה לפני הוספה';break}if(trState.people.some(p=>p.name===name)){trNotice='העובד כבר קיים ברשימת הדוגמה';break}const date=tr$('trEmployeeDate')?.value||'2026-12-13';trState.people.push({name,team:Number(tr$('trEmployeeTeam')?.value||0),role:v,start:date.split('-').reverse().join('/'),progress:0,stage:0,expected:0,exam:'none'});trState.employeeAdded=true;trEmployeeQuery='';trNotice='עובד הדוגמה נוסף עם תפקיד ושיוך ✓'+(v==='נציג הכשרה'?' · מספר הנציגים במוקד: '+trPeople().length:'');break}
+ case 'addPerson':{const name=trEmployeeQuery||tr$('trEmployeeSearch')?.value.trim();if(!name){trNotice='חפש עובד דוגמה לפני הוספה';break}if(trState.people.some(p=>p.name===name)){trNotice='העובד כבר קיים ברשימת הדוגמה';break}const date=tr$('trEmployeeDate')?.value||'2026-12-13';let before=trState.people.length;trState.people.push({name,team:Number(tr$('trEmployeeTeam')?.value||0),role:v,start:date.split('-').reverse().join('/'),progress:0,stage:0,expected:0,exam:'none'});trState.employeeAdded=true;trEmployeeQuery='';trFeedback('עובדים במערכת',before,trState.people.length,'עובד חדש שויך לתפקיד '+v);trNotice='עובד הדוגמה נוסף עם תפקיד ושיוך ✓'+(v==='נציג הכשרה'?' · מספר הנציגים במוקד: '+trPeople().length:'');break}
  }
  trRender();
 }
@@ -174,29 +206,27 @@ function trTarget(a,v){return Array.from(document.querySelectorAll('#trainApp [d
 async function runTraining(){
  cancelTrain();trReset();let token=trToken;const ok=()=>token===trToken&&current===2;const wait=async ms=>{await sleep(ms);return ok()};
  const stage=(n,msg)=>{line('ttimeline',n);tr$('tstep').textContent=msg;tr$('trainApp').dataset.chapter=String(n)};
- const click=async(a,v)=>{const el=trTarget(a,v);if(!el)throw Error('Missing demo control: '+a+' '+v);const area=tr$('trContent');if(area.contains(el)&&area.scrollHeight>area.clientHeight){let r=area.getBoundingClientRect(),t=el.getBoundingClientRect();if(t.bottom>r.bottom-8)area.scrollTop+=t.bottom-r.bottom+15;else if(t.top<r.top+8)area.scrollTop-=r.top-t.top+15}if(!await point('tpointer',el,ok))return false;trAct(a,v||'');return ok()};
- const role=async(name)=>{if(!await point('tpointer',document.querySelector('[data-tr-role="'+name+'"]'),ok))return false;trSwitch(name);return wait(850)};
+ const click=async(a,v)=>{const el=trTarget(a,v);if(!el)throw Error('Missing demo control: '+a+' '+v);const area=tr$('trContent');if(area.contains(el)&&area.scrollHeight>area.clientHeight){let r=area.getBoundingClientRect(),t=el.getBoundingClientRect();if(t.bottom>r.bottom-8)area.scrollTop+=t.bottom-r.bottom+15;else if(t.top<r.top+8)area.scrollTop-=r.top-t.top+15;await sleep(180)}if(!await point('tpointer',el,ok))return false;trAct(a,v||'');return ok()};
+ const role=async(name)=>{if(!await point('tpointer',document.querySelector('[data-tr-role="'+name+'"]'),ok))return false;trSwitch(name);return wait(750)};
  tr$('tplay').textContent='■ עצור הדגמה';
- stage(1,'נציג הכשרה · רוני השלים 2 מתוך 5 מוצרי ליבה');if(!await wait(2300))return;
- if(!await click('course','IPVPN')||!await wait(800)||!await click('material','')||!await wait(950))return;
- stage(2,'למידה · סימון קריאה מעדכן את השלב מ־40% ל־60%');if(!await click('read','IPVPN')||!await wait(1800)||!await click('nav','home')||!await wait(1200))return;
- stage(3,'בקשת הדרכה · רוני מבקש תרגול מקצועי ב־IPVPN');if(!await click('request','IPVPN')||!await wait(900))return;
- const note=tr$('trRequestNote');if(note)note.value='תרגול מעשי לאחר קריאת החוברת';
- if(!await click('sendRequest','')||!await wait(1000))return;
- stage(4,'מתמיע ידע · הבקשה מופיעה בתור החדש');if(!await role('knowledge')||!await wait(1700)||!await click('selectReq','vpn')||!await wait(500))return;
- if(!await click('process','vpn')||!await wait(950))return;
- stage(5,'מתמיע ידע · העברת בקשה למתאם + תמונת כיסוי');if(!await click('forward','vpn')||!await wait(1300)||!await click('nav','coverage')||!await wait(1600))return;
- if(!await click('nav','work')||!await wait(450))return;
- stage(6,'מתאם משמרות · 3 בקשות ממתינות, כולל IPVPN');if(!await role('scheduler')||!await wait(1200)||!await click('importShifts','')||!await wait(650)||!await click('selectReq','vpn'))return;
- stage(7,'בדיקת זמינות · חלון אחד מתוך שלושה מתאים לשני הצדדים');if(!await click('checkSlot','vpn')||!await wait(2300)||!await click('schedule','vpn')||!await wait(1500))return;
- stage(8,'שיבוץ · נקבע מועד 16/12 בשעה 11:00, והבקשה יצאה מהתור');if(!await click('publish','')||!await wait(1200))return;
- stage(9,'אחמ״ש · 12 נציגים, 4 צוותים, 2 נציגים מתחת לצפי');if(!await role('manager')||!await wait(2100)||!await click('nav','funnel')||!await wait(1500)||!await click('nav','overview')||!await wait(450))return;
- stage(10,'בקרה · רוני הגיע לצפי 60% והסיר פער אחד מהדוח');if(!await click('team','0')||!await wait(2200)||!await click('nav','overview')||!await wait(500))return;
- stage(11,'ניהול עובדים · שיוך נציג חדש לצוות והגדרת תפקיד');if(!await click('nav','people')||!await wait(1500))return;
+ stage(1,'מסלול אישי · 3 מתוך 5 מוצרי ליבה הושלמו, מבחן רמה 1 עדיין נעול');if(!await wait(2100)||!await click('exam','')||!await wait(1400)||!await click('nav','home'))return;
+ stage(2,'IPVPN · מעבר בין נושאים ופתיחת חומר לימוד');if(!await click('course','IPVPN')||!await wait(700)||!await click('material','')||!await wait(1250))return;
+ if(!await click('read','IPVPN')||!await wait(950)||!await click('lesson','2')||!await click('material','')||!await wait(850)||!await click('read','IPVPN')||!await wait(1300))return;
+ stage(3,'מוצר ליבה רביעי הושלם · ההתקדמות עלתה מ־60% ל־80%');if(!await click('nav','home')||!await wait(1100)||!await click('course','תמסורת מטרו')||!await click('material','')||!await wait(650)||!await click('read','תמסורת מטרו')||!await wait(1000)||!await click('nav','home')||!await wait(800))return;
+ stage(4,'כל 5 מוצרי הליבה הושלמו · מבחן רמה 1 נפתח לבקשת תיאום');if(!await click('exam','')||!await wait(1400)||!await click('examRequest','')||!await wait(1200)||!await click('nav','home'))return;
+ stage(5,'הצצה לשלב הבא · BWIFI ו־BCAM, תוכן מותאם לכל מוצר');if(!await click('course','BWIFI')||!await click('material','')||!await wait(1350)||!await click('nav','home')||!await click('course','BCAM')||!await click('lesson','1')||!await click('material','')||!await wait(1450)||!await click('nav','home'))return;
+ stage(6,'נציג הכשרה · שולח בקשה לתרגול מעשי ב־IPVPN');if(!await click('request','IPVPN')||!await wait(650))return;
+ const note=tr$('trRequestNote');if(note)note.value='תרגול מעשי: VRF, ניתוב ובדיקות קישוריות';
+ if(!await click('sendRequest','')||!await wait(1050))return;
+ stage(7,'מתמיע ידע · שתי בקשות חדשות, טיפול והעברה לשיבוץ');if(!await role('knowledge')||!await wait(1400)||!await click('selectReq','vpn')||!await click('process','vpn')||!await wait(1000)||!await click('forward','vpn')||!await wait(1350))return;
+ stage(8,'מתאם משמרות · יבוא סידור ובדיקת שלושה חלונות');if(!await role('scheduler')||!await wait(850)||!await click('importShifts','')||!await wait(800)||!await click('selectReq','vpn')||!await click('checkSlot','vpn')||!await wait(1800))return;
+ stage(9,'שיבוץ · רק חלון אחד מתאים, המועד נקבע ל־16/12 בשעה 11:00');if(!await click('schedule','vpn')||!await wait(1500)||!await click('publish','')||!await wait(750))return;
+ stage(10,'אחמ״ש · תוצאה מדידה: פחות נציגים מתחת לצפי ובקשת מבחן חדשה');if(!await role('manager')||!await wait(2100)||!await click('team','0')||!await wait(1450)||!await click('nav','overview')||!await click('nav','funnel')||!await wait(1100)||!await click('nav','overview'))return;
+ stage(11,'אחמ״ש · הוספת נציג חדש עם שיוך ותפקיד');if(!await click('nav','people')||!await wait(1000))return;
  const input=tr$('trEmployeeSearch');if(input){if(!await point('tpointer',input,ok))return;input.value='';for(const ch of 'עובד הדגמה'){if(!ok())return;input.value+=ch;await sleep(65)}}
- if(!await click('searchPerson','')||!await wait(700)||!await click('addPerson','נציג הכשרה')||!await wait(1600))return;
- stage(12,'סגירת מעגל · המועד מופיע ביומן מתמיע הידע ואצל רוני');if(!await role('knowledge')||!await click('nav','calendar')||!await wait(1800)||!await role('agent')||!await click('nav','mytraining')||!await wait(2600))return;
- hidePointer('tpointer');tr$('tstep').textContent='✓ תהליך אחד · ארבעה תפקידים · אותה בקשה ואותם נתונים';tr$('tplay').textContent='▷ הפעל שוב';
+ if(!await click('searchPerson','')||!await wait(500)||!await click('addPerson','נציג הכשרה')||!await wait(1100))return;
+ stage(12,'סגירת מעגל · השיבוץ החדש ביומן ובאזור האישי של רוני');if(!await role('knowledge')||!await click('nav','calendar')||!await wait(1550)||!await role('agent')||!await click('nav','mytraining')||!await wait(2400))return;
+ hidePointer('tpointer');tr$('tstep').textContent='✓ למידה, מבחן, תרגול ושיבוץ · כל הנתונים מסונכרנים';tr$('tplay').textContent='▷ הפעל שוב';
 }
 function startTraining(){return runTraining().catch(e=>{console.error('Training demo:',e);cancelTrain();tr$('tstep').textContent='ניתן להפעיל מחדש או להמשיך ידנית'})}
 function initTraining(){
