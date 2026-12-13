@@ -1,22 +1,34 @@
 # Nissan — יוזמות מרכז טכנולוגי לעסקים
 
-Responsive Hebrew presentation with five slides and interactive product demonstrations.
+מצגת אינטראקטיבית בעברית (RTL) להצגת יוזמות המרכז הטכנולוגי לעסקים.
 
-## Run locally
+## גרסה נוכחית
 
-Open `index.html` in a modern browser. No build step, external dependencies or backend are required.
+**5 שקפים בסך הכול:** פתיחה, מפת יוזמות, מערכת הדרכות חכמה, Pocket ו-BeSell.
 
-## Controls
+**3 יוזמות מוצגות:** מערכת הדרכות חכמה (01), Pocket (02), BeSell (03).
 
-- Next / previous: on-screen controls, left / right arrows, or Page Down / Page Up.
-- Home / End: first / last slide.
-- F: fullscreen where supported.
-- Slide markers and initiative table: direct navigation.
-- Product demos: automatic playback on entry, stop/replay, manual interaction.
-- Direct slide links: `#1` through `#5`.
+"עוזרים למודד" הוסר זמנית מהמצגת ומהניווט. קוד האב־טיפוס הישן נשמר לצורך חזרה אפשרית, אך אינו שקף פעיל.
 
-## Demo boundaries
+## הפעלה
 
-Pocket is a recreated demonstration, not the production desktop app. Chat is a local prototype with sample responses and channels, not an authenticated messaging service. Training details and initiative owner names remain pending. All examples are synthetic. Benefits are expected outcomes, not measured results.
+פתחו את `index.html` בדפדפן מודרני. יש לשמור את `training.css` ואת `training.js` באותה תיקייה. אין צורך בתהליך build או בשרת אפליקציה כדי לצפות בהדגמות המקומיות.
 
-Suitable for static hosting; no live deployment is configured by this commit.
+- שקף הבא/קודם: כפתורי ניווט או מקשי חצים, Page Up / Page Down.
+- Home / End: שקף ראשון / אחרון.
+- F: מצב מסך מלא.
+- לחיצה על סמל יוזמה או שורה במפת היוזמות: מעבר ישיר להדגמה.
+- הדגמות: הפעלה אוטומטית בעת כניסה לשקף, עצירה והפעלה חוזרת ושליטה ידנית.
+
+## מערכת הדרכות — הדגמת קונספט
+
+מסכי דוגמה למספר הרשאות: **ראש הדרכות**, **מנהל צוות**, **משתתף**. תרחיש הדגמה אוטומטי: יצירת הדרכה → מעבר למנהל צוות → שיבוץ משתתף → מעבר למשתתף → אישור השתתפות → דוח מעקב. ניתן לעבור ידנית בין התפקידים ולבחור פעולות.
+
+הנתונים, שמות האנשים, סטטוסים ומדדי ההדרכה **פיקטיביים להמחשה בלבד**. עדיין נדרש אפיון מול בעלי התפקידים לצורך בניית מערכת אמיתית; אין כאן התחברות, שמירה בשרת, הרשאות אמת או גישה למערכות בזק.
+
+## יתר ההדגמות
+
+- Pocket: הדגמת יכולות של אפליקציית שולחן עבודה, ולא האפליקציה עצמה.
+- BeSell: נתוני דוגמה, תהליכי כניסה ומסכי תגמול להמחשת המוצר.
+
+היתרונות המוצגים הם יתרונות צפויים, ולא תוצאות מדידה שבוצעה בפועל.
