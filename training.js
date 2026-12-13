@@ -96,6 +96,60 @@ function trLevelCard(){
  const q=trQualification(),n=q.remaining.length;
  return '<div class="tr-level-card"><div class="tr-level-card-kicker">'+trIcon('chart')+' המסלול המקצועי שלי</div><div class="tr-level-pair"><div><small>רמה נוכחית</small><strong>'+q.current+'</strong></div><span class="tr-level-connector">'+trIcon('arrow')+'</span><div><small>הרמה הבאה</small><strong>'+q.next+'</strong></div></div><div class="tr-level-remaining '+(!n?'is-ready':'')+'"><span class="tr-remain-icon">'+trIcon(n?'book':'check')+'</span><div><b>'+ (n===1?'נותרה הסמכה אחת':n===0?'כל ההסמכות הושלמו':'נותרו '+n+' הסמכות')+'</b><small>'+(n?q.remaining.join(' · ')+' · ולאחר מכן מבחן רמה 1':'השלב הבא: מעבר מבחן רמה 1')+'</small></div><strong dir="ltr">'+n+'</strong></div><div class="tr-level-exam-state">'+trIcon(q.exam?.status==='scheduled'?'calendar':q.exam?'clock':n?'lock':'check')+'<span>'+q.examText+'</span></div></div>';
 }
+
+/* Topic-specific, self-contained SVG teaching diagrams. Only rendered in an open lesson. */
+function trLessonVisual(course,idx){
+ const text=(x,y,t,cls='tv-label')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" class="'+cls+'">'+t+'</text>';
+ const rect=(x,y,w,h,cls='tv-node',r=10)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" class="'+cls+'"/>';
+ const path=(d,cls='tv-wire')=>'<path d="'+d+'" class="'+cls+'" fill="none"/>';
+ const svgIcon=(n,x,y,size=25)=>'<svg x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" class="tv-symbol" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+(trIcons[n]||trIcons.network)+'</svg>';
+ const wrap=(title,body,caption,kind)=>'<figure class="tr-lesson-visual tv-'+kind+'"><div class="tv-heading"><span class="tv-heading-dot"></span>'+title+'</div><svg viewBox="0 0 660 148" role="img" aria-label="'+title+'" xmlns="http://www.w3.org/2000/svg" direction="ltr">'+body+'</svg><figcaption>'+caption+'</figcaption></figure>';
+ const device=(x,y,w,h,name,sub,icon='network')=>rect(x,y,w,h)+svgIcon(icon,x+w/2-11,y+8,22)+text(x+w/2,y+44,name)+text(x+w/2,y+57,sub,'tv-small');
+ const flow=(d,cls='')=>path(d,'tv-wire '+cls)+path(d,'tv-packet '+cls);
+ if(course==='IPVPN'&&idx===1){
+  const body=
+   text(52,13,'CUSTOMER A','tv-small tv-a-text')+text(608,13,'CUSTOMER A','tv-small tv-a-text')+
+   text(52,143,'CUSTOMER B','tv-small tv-b-text')+text(608,143,'CUSTOMER B','tv-small tv-b-text')+
+   rect(6,20,92,42,'tv-node tv-a')+rect(6,86,92,42,'tv-node tv-b')+
+   rect(562,20,92,42,'tv-node tv-a')+rect(562,86,92,42,'tv-node tv-b')+
+   text(52,37,'CE-A')+text(52,51,'10.0.0.0/24','tv-small')+text(52,103,'CE-B')+text(52,117,'10.0.0.0/24','tv-small')+
+   text(608,37,'CE-A')+text(608,51,'Site 2','tv-small')+text(608,103,'CE-B')+text(608,117,'Site 2','tv-small')+
+   rect(133,8,108,132,'tv-pe')+rect(419,8,108,132,'tv-pe')+
+   text(187,22,'PE 1','tv-label')+text(473,22,'PE 2','tv-label')+
+   rect(147,31,80,29,'tv-node tv-a',6)+rect(147,88,80,29,'tv-node tv-b',6)+rect(433,31,80,29,'tv-node tv-a',6)+rect(433,88,80,29,'tv-node tv-b',6)+
+   text(187,49,'VRF A','tv-label tv-a-text')+text(187,106,'VRF B','tv-label tv-b-text')+text(473,49,'VRF A','tv-label tv-a-text')+text(473,106,'VRF B','tv-label tv-b-text')+
+   rect(270,26,120,98,'tv-cloud',19)+text(330,19,'PROVIDER NETWORK','tv-small')+
+   flow('M98 42 H147','tv-a')+flow('M98 108 H147','tv-b')+flow('M227 45 H433','tv-a')+flow('M227 103 H433','tv-b')+flow('M513 45 H562','tv-a')+flow('M513 103 H562','tv-b')+
+   text(330,78,'MPLS VPN','tv-label')+text(187,132,'Separate tables','tv-small')+text(473,132,'Separate tables','tv-small');
+  return wrap('VRF · הפרדה בין רשתות לקוח',body,'אותה כתובת רשת יכולה להופיע אצל לקוחות שונים; כל VRF מחזיק טבלת ניתוב נפרדת.','vrf');
+ }
+ if(course==='IPVPN'&&idx===2){
+  const steps=[['network','Interface','UP / UP'],['globe','IP address','Configured'],['layers','Routing','Route found'],['check','Ping','Reachable']];
+  const body=steps.map(([ic,n,sub],i)=>{
+   const x=12+i*168;
+   return '<g class="tv-check-step" style="--tv-delay:'+i*.55+'s">'+rect(x,23,132,91,'tv-node tv-check-node',11)+svgIcon(ic,x+53,32,26)+text(x+66,77,n)+text(x+66,96,sub,'tv-small tv-ok-text')+'<circle cx="'+(x+116)+'" cy="38" r="9" class="tv-check-badge"/>'+path('M'+(x+112)+' 38 l3 3 5 -6','tv-tick')+'</g>'+(i<3?flow('M'+(x+132)+' 69 H'+(x+168),'tv-a'):'');
+  }).join('')+text(330,138,'INTERFACE  →  IP  →  ROUTING  →  CONNECTIVITY','tv-small');
+  return wrap('תרחיש אבחון · בדיקות לפי סדר',body,'דוגמה לקישור תקין: בדיקת ממשק, כתובת IP, נתיב מתאים ולבסוף בדיקת קישוריות.','diagnostics');
+ }
+ if(course==='IPVPN'&&idx===0){
+  const body=flow('M116 74 H544','tv-a')+device(8,39,108,73,'SITE A','CE router')+device(544,39,108,73,'SITE B','CE router')+
+  rect(208,34,244,80,'tv-cloud',20)+text(330,24,'IPVPN','tv-label tv-a-text')+svgIcon('network',315,48,30)+text(330,99,'Provider network','tv-small');
+  return wrap('IPVPN · חיבור בין אתרי הארגון',body,'קישוריות לוגית בין אתרי לקוח באמצעות רשת הספק.','intro');
+ }
+ if(course==='BWIFI'){
+  const body=rect(24,45,104,68,'tv-node')+svgIcon('network',63,52,25)+text(76,95,'Access point')+
+   '<g class="tv-radio">'+path('M145 55 Q205 16 265 55','tv-radio-wave')+path('M160 72 Q205 42 250 72','tv-radio-wave')+path('M178 88 Q205 68 232 88','tv-radio-wave')+'<circle cx="205" cy="100" r="4" class="tv-radio-dot"/></g>'+
+   flow('M128 80 H145 M265 80 H308','tv-a')+device(308,18,145,108,'Client A','Wi-Fi / SSID','phone')+device(493,18,145,108,'Client B','Wi-Fi / SSID','phone')+flow('M453 70 H493','tv-a')+text(205,131,'WIRELESS COVERAGE','tv-small');
+  return wrap('BWIFI · נקודת גישה וכיסוי אלחוטי',body,'המחשה של חיבור לקוחות לרשת אלחוטית עסקית; הכיסוי ואיכות האות משפיעים על הקישוריות.','wifi');
+ }
+ if(course==='BCAM'){
+  const body=flow('M157 66 H251','tv-a')+flow('M407 66 H501','tv-a')+device(9,30,148,75,'IP CAMERA','Video stream','camera')+device(251,30,156,75,'PoE SWITCH','Data + power','network')+device(501,30,148,75,'NVR / VIEWER','Recording','file')+
+  path('M251 91 H157','tv-wire tv-b')+text(204,118,'PoE','tv-small tv-b-text')+text(454,55,'Video','tv-small');
+  return wrap('BCAM · מסלול הווידאו ברשת',body,'מצלמת IP שולחת וידאו דרך הרשת למערכת צפייה והקלטה; מתג PoE יכול לספק גם מתח למצלמה.','camera');
+ }
+ return '';
+}
+
 function trLearner(){
  let total=trPercent(),count=trDone(),vpn=trFind('level1')||trFind('vpn');
  if(trView==='course'){
@@ -104,7 +158,7 @@ function trLearner(){
   return trHeader(trCourse,preview?'שלב 2 · תצוגה מקדימה':'שלב 1 · מוצרי ליבה',trBtn('חזרה למסלול','nav','home','','arrow'))
    +'<div class="tr-course-banner"><span class="tr-courseicon">'+trIcon(c.icon)+'</span><div><b>'+trCourse+'</b><small>'+c.lessons.length+' פריטי לימוד · '+c.minutes+' דקות · '+c.level+'</small></div><div class="tr-course-progress-box"><strong>'+progress+'%</strong>'+trBar(progress)+'<small>'+(trState.lessons[trCourse]||[]).length+' מתוך '+c.lessons.length+' פריטים</small></div></div>'
    +'<div class="tr-columns tr-course-cols">'+'<div class="tr-course-side">'+trPanel('תוכנית הקורס',topics)+trRelatedCourses()+'</div>'+trPanel(lesson[0],'<div class="tr-pdf tr-material-header"><span class="tr-pdf-icon">'+(lesson[1].includes('PDF')?'PDF':trIcon('book'))+'</span><div><b>'+lesson[0]+'</b><small>'+lesson[1]+' · '+lesson[2]+' · תוכן המחשה</small></div>'+trBtn(trState.lesson?'סגור תצוגה':'פתח חומר','material','','','file')+'</div>'
-   +(trState.lesson?'<div class="tr-document tr-reveal"><span class="tr-document-kicker">TRAINING NOTE / '+trCourse+'</span><h3>'+lesson[0]+'</h3><p>'+lesson[3]+'</p><div class="tr-diagram">'+[c.icon,'network','check'].map((ic,i)=>'<span>'+trIcon(ic)+'</span>'+(i<2?'<i></i>':'')).join('')+'</div><small>תוכן מקצועי כללי להמחשה, לא חומר פנימי של בזק.</small></div>':'<div class="tr-document-placeholder">'+trIcon('file')+'<span>פתח את החומר כדי לראות את פריט הלימוד</span></div>')
+   +(trState.lesson?'<div class="tr-document tr-reveal"><span class="tr-document-kicker">TRAINING NOTE / '+trCourse+'</span><h3>'+lesson[0]+'</h3><p>'+lesson[3]+'</p>'+trLessonVisual(trCourse,idx)+'<small>תוכן מקצועי כללי להמחשה, לא חומר פנימי של בזק.</small></div>':'<div class="tr-document-placeholder">'+trIcon('file')+'<span>פתח את החומר כדי לראות את פריט הלימוד</span></div>')
    +'<div class="tr-read-row"><span>'+(preview?'הלמידה בשלב הבא נעולה עד עמידה בתנאי המעבר':done?'פריט הלימוד הושלם':'סמן לאחר קריאת החומר')+'</span>'+(preview?trPill('תצוגה מקדימה','purple'):trBtn(done?'קראתי ✓':'קראתי','read',trCourse,done?'success':'primary','check'))+'</div>')+'</div>'
    +trFocus(preview?'הצצה לשלב הבא':'התקדמות שנשמרת לכל פריט',preview?'BWIFI ו-BCAM מוצגים כחלק משלב 2; אין שינוי בהתקדמות בשלב הנעול.':(trQualification().remaining.length?'נותרו '+trQualification().remaining.length+' הסמכות עד רמה 1, ולאחריהן מבחן':'כל ההסמכות הושלמו · נותר לעבור מבחן רמה 1'),'book');
  }
@@ -232,8 +286,8 @@ async function runTraining(){
  const click=async(a,v)=>{const el=trTarget(a,v);if(!el)throw Error('Missing demo control: '+a+' '+v);const area=tr$('trContent');if(area.contains(el)&&area.scrollHeight>area.clientHeight){let r=area.getBoundingClientRect(),t=el.getBoundingClientRect();if(t.bottom>r.bottom-8)area.scrollTop+=t.bottom-r.bottom+15;else if(t.top<r.top+8)area.scrollTop-=r.top-t.top+15;await sleep(150)}if(!await point('tpointer',el,ok))return false;trAct(a,v||'');return ok()};
  const role=async(name,view)=>{if(!await point('tpointer',document.querySelector('[data-tr-role="'+name+'"]'),ok))return false;trSwitch(name,view);return wait(1150)};
  tr$('tplay').textContent='■ עצור הדגמה';
- stage(1,'נציג בהכשרה · נותרה הסמכת IPVPN אחת ומבחן עד רמה 1');if(!await wait(2300)||!await click('course','IPVPN')||!await wait(550)||!await click('material','')||!await wait(850)||!await click('read','IPVPN')||!await wait(1000))return;
- stage(2,'השלמת פריט אחרון · הסמכת IPVPN הושלמה · נותר מבחן רמה 1');if(!await click('lesson','2')||!await click('material','')||!await wait(650)||!await click('read','IPVPN')||!await wait(1200)||!await click('nav','home')||!await wait(650))return;
+ stage(1,'נציג בהכשרה · נותרה הסמכת IPVPN אחת ומבחן עד רמה 1');if(!await wait(2300)||!await click('course','IPVPN')||!await wait(550)||!await click('material','')||!await wait(3100)||!await click('read','IPVPN')||!await wait(1000))return;
+ stage(2,'השלמת פריט אחרון · הסמכת IPVPN הושלמה · נותר מבחן רמה 1');if(!await click('lesson','2')||!await click('material','')||!await wait(3400)||!await click('read','IPVPN')||!await wait(1200)||!await click('nav','home')||!await wait(650))return;
  stage(3,'כל ההסמכות הושלמו · בקשת מבחן רמה 1, ללא שינוי הרמה הנוכחית');if(!await click('exam','')||!await wait(1100)||!await click('examRequest','')||!await wait(1300))return;
  stage(4,'מתמיע ידע · בקשת המבחן החדשה נכנסת לתור ומועברת לשיבוץ');if(!await role('knowledge')||!await wait(2530)||!await click('selectReq','level1')||!await click('process','level1')||!await wait(1955)||!await click('forward','level1')||!await wait(2760))return;
  stage(5,'מתאם משמרות · בדיקת זמינות הנציג והמדריך למבחן');if(!await role('scheduler')||!await wait(1800)||!await click('importShifts','')||!await wait(1800)||!await click('checkSlot','level1')||!await wait(3910))return;

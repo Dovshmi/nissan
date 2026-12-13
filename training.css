@@ -649,3 +649,35 @@
 #trainApp .tr-level-step b{font-size:11px}
 #trainApp .tr-home-overview{grid-template-rows:auto auto auto}
 }
+
+/* V27 — topic-specific learning illustrations, no external assets. */
+#trainApp .tr-lesson-visual{margin:10px 0 9px;border:1px solid #6c9ebc2b;background:radial-gradient(ellipse at 50% 10%,#17374a80,transparent 80%),#101d2a;border-radius:10px;padding:8px 10px;overflow:hidden}
+#trainApp .tv-heading{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:650;color:#b0d8ec;margin-bottom:5px}
+#trainApp .tv-heading-dot{height:6px;width:6px;flex:none;border-radius:50%;background:#72cfff;box-shadow:0 0 9px #72cfff60}
+#trainApp .tr-lesson-visual>svg{display:block;width:100%;height:auto;max-height:148px;overflow:visible}
+#trainApp .tr-lesson-visual figcaption{font-size:10px;line-height:1.45;color:#a3b9c9;margin-top:5px}
+#trainApp .tv-node{fill:#1a2d3d;stroke:#48637a;stroke-width:1}
+#trainApp .tv-pe{fill:#142535;stroke:#46677e;stroke-width:1}
+#trainApp .tv-cloud{fill:#193044;stroke:#50748e;stroke-dasharray:4 4}
+#trainApp .tv-label{font-family:inherit;font-size:12px;font-weight:700;fill:#e0edf7}
+#trainApp .tv-small{font-family:inherit;font-size:9.5px;fill:#a6bbcd}
+#trainApp .tv-a-text{fill:#83d8ff}#trainApp .tv-b-text{fill:#c1aaff}#trainApp .tv-ok-text{fill:#95dfb7}
+#trainApp .tv-node.tv-a{fill:#153344;stroke:#65bde0}#trainApp .tv-node.tv-b{fill:#2c2742;stroke:#b09de8}
+#trainApp .tv-wire{stroke:#7294ae;stroke-width:1.7;stroke-linecap:round}
+#trainApp .tv-wire.tv-a{stroke:#6bcfff80}#trainApp .tv-wire.tv-b{stroke:#c4aaff85}
+#trainApp .tv-packet{stroke:#bceeff;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:3 27;animation:tvFlow27 1.65s linear infinite}
+#trainApp .tv-packet.tv-b{stroke:#dccaff;animation-delay:-.65s}
+#trainApp .tv-symbol{color:#91cbe9}
+#trainApp .tv-check-step{animation:tvCheck27 .55s ease-out var(--tv-delay) both}
+#trainApp .tv-check-badge{fill:#1b463b;stroke:#72d8a9;stroke-width:1}
+#trainApp .tv-tick{stroke:#9aebbb;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#trainApp .tv-radio-wave{stroke:#8ed8ff;stroke-width:2.3;stroke-linecap:round;animation:tvRadio27 1.8s ease-in-out infinite}
+#trainApp .tv-radio-wave:nth-child(2){animation-delay:.18s}#trainApp .tv-radio-wave:nth-child(3){animation-delay:.36s}#trainApp .tv-radio-dot{fill:#9cdeff}
+@keyframes tvFlow27{to{stroke-dashoffset:-60}}
+@keyframes tvCheck27{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes tvRadio27{0%,100%{opacity:.4}50%{opacity:1}}
+#trainApp .tr-document:has(.tr-lesson-visual){padding:10px 13px;min-height:0}
+#trainApp .tr-document:has(.tr-lesson-visual) h3{margin:4px 0;font-size:16px}
+#trainApp .tr-document:has(.tr-lesson-visual) p{margin:4px 0 7px;font-size:12px;line-height:1.45}
+@media(max-height:850px) and (min-width:1001px){#trainApp .tr-lesson-visual{padding:5px 8px;margin:6px 0}#trainApp .tr-lesson-visual>svg{max-height:115px}#trainApp .tv-heading{margin-bottom:3px}#trainApp .tr-lesson-visual figcaption{margin-top:3px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){#trainApp .tv-packet,#trainApp .tv-check-step,#trainApp .tv-radio-wave{animation:none!important}}
