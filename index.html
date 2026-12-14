@@ -1170,6 +1170,77 @@
 @media(max-width:900px){#pocket #ptabs .p36-tool-icon{width:25px;height:25px}#pocket #ptabs .p36-tool-icon svg{width:15px;height:15px}}
 @media(max-height:750px){#pocket #calcresult .p36-subnet-label{margin-bottom:4px}#pocket #calcresult .p36-subnet-label svg{height:13px;width:13px}}
 
+
+/* V37 — Pocket purple XL AUTO identity, larger mini toolbar. CSS only. */
+#pocket .mini-window .mini-tools,#pocket .excel-layout>.mini-window.extra-mini .mini-tools{
+ display:flex;align-items:center;gap:5px;padding:6px 8px;flex-wrap:nowrap;
+ background:linear-gradient(100deg,#201d32,#171b29);border-bottom:1px solid #bba3fa25;
+}
+#pocket .mini-window .mini-tools button[data-mtool],#pocket .excel-layout>.mini-window.extra-mini .mini-tools button[data-mtool]{
+ width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;padding:0;
+ border-radius:8px;background:color-mix(in srgb,var(--tool-color) 9%,#171b29);
+ border:1px solid color-mix(in srgb,var(--tool-color) 23%,transparent);
+ color:var(--tool-color);transition:background .2s,border-color .2s,box-shadow .2s,transform .2s;
+}
+#pocket .mini-window .mini-tools [data-mtool] svg{width:19px;height:19px}
+#pocket .mini-window .mini-tools button[data-mtool]:hover{
+ background:color-mix(in srgb,var(--tool-color) 20%,#171b29);border-color:var(--tool-color);transform:translateY(-1px)
+}
+#pocket .mini-window .mini-tools button[data-mtool].selected{
+ color:#eee4ff;background:linear-gradient(145deg,#8e68d64a,#bba3fa19);
+ border-color:#bba3faac;box-shadow:0 2px 10px #a78bfa20,inset 0 -2px #bba3fa;
+}
+#pocket .mini-window .mini-tools #miniToolTitle{font-size:11px;font-weight:650;color:#d7c5ff;min-width:0;flex:1;margin-inline-start:4px;text-align:left}
+#pocket .excel-layout>.mini-window.extra-mini{border-color:#a78bfa77;box-shadow:0 16px 44px #08061155,0 0 24px #a78bfa13}
+#pocket .excel-layout>.mini-window.extra-mini .mini-title{
+ background:linear-gradient(105deg,#302342,#1c2030);border-bottom-color:#bba3fa26
+}
+#pocket .excel-layout>.mini-window.extra-mini .mini-content{
+ background:radial-gradient(ellipse at 90% 0,#9569d412,transparent 70%),#151827;
+ padding:8px 10px;gap:5px;scrollbar-color:#78639a #171a28;
+}
+#pocket :is(.extra-mini,#pwork):has(#extraSearch) h3{color:#e5d6ff;font-weight:750}
+#pocket :is(.extra-mini,#pwork):has(#extraSearch) .source-strip{
+ background:linear-gradient(100deg,#bba3fa0e,#bba3fa05);border-color:#bba3fa25;color:#b9acd4;
+}
+#pocket :is(.extra-mini,#pwork):has(#extraSearch) #extraSource{color:#d6c3ff}
+#pocket #extraSearch{border-color:#bba3fa50;background:#100e1c;color:#f1eaff}
+#pocket #extraSearch:focus{outline:0;border-color:#c5a8ff;box-shadow:0 0 0 2px #bba3fa20}
+#pocket #extraRun{background:linear-gradient(140deg,#bba3fa,#9670dc);color:#1c112d;border-color:#cbb7ff;font-weight:750}
+#pocket #extraMode button.selected{background:#a78bfa29;border-color:#bba3fa60;color:#e4d4ff}
+#pocket .extra-search-meta span:first-child{background:#a78bfa1c;border-color:#bba3fa48;color:#dfcbff}
+#pocket .extra-selected-head .label,#pocket .extra-matches-panel .label{color:#cdb8fb}
+#pocket .extra-selected-count{color:#cfbaff}
+#pocket :is(.extra-mini,#pwork) .extra-details>div{
+ border:1px solid #bba3fa35;border-radius:7px;
+ background:linear-gradient(115deg,#282138,#191c2a);box-shadow:inset 2px 0 #a78bfa80;
+}
+#pocket :is(.extra-mini,#pwork) .extra-details>div span{color:#bba9db}
+#pocket :is(.extra-mini,#pwork) .extra-details>div b{color:#f0eaff}
+#pocket :is(.extra-mini,#pwork) .extra-details .extra-company{
+ background:linear-gradient(110deg,#543b703b,#332642);border-color:#bba3fa72;box-shadow:inset 3px 0 #c3a6ff;
+}
+#pocket .extra-details .extra-company b{color:#f1e8ff;font-weight:750}
+#pocket .extra-results .extra-match{background:#a78bfa08;border-color:#bba3fa27;border-radius:7px}
+#pocket .extra-results .extra-match:hover{background:#a78bfa18;border-color:#bba3fa75}
+#pocket .extra-results .extra-match.selected{
+ background:linear-gradient(100deg,#a78bfa29,#a78bfa10);border-color:#bba3fa99;box-shadow:inset 3px 0 #bba3fa;color:#f0e5ff;
+}
+#pocket .extra-results .extra-match.selected small{color:#cfb8ff}
+#pocket .extra-idle-card{border-color:#bba3fa3d;background:#bba3fa06}
+#pocket .excel-layout>.mini-window.extra-mini .mini-footer{background:#201b30;border-top-color:#bba3fa29}
+#pocket .excel-layout>.mini-window.extra-mini .extra-demo-label{color:#a99abd}
+@media(max-width:1250px){
+ #pocket .mini-window .mini-tools button[data-mtool],#pocket .excel-layout>.mini-window.extra-mini .mini-tools button[data-mtool]{width:28px;height:28px;flex-basis:28px}
+ #pocket .mini-window .mini-tools [data-mtool] svg{width:17px;height:17px}
+ #pocket .mini-window .mini-tools,#pocket .excel-layout>.mini-window.extra-mini .mini-tools{gap:4px;padding-inline:7px}
+}
+@media(max-width:700px){
+ #pocket .mini-window .mini-tools,#pocket .excel-layout>.mini-window.extra-mini .mini-tools{flex-wrap:wrap}
+ #pocket .mini-window .mini-tools #miniToolTitle{flex:1 1 45px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#pocket .mini-window .mini-tools button[data-mtool]{transition:none}}
+
 </style><link rel="stylesheet" href="./training.css?v=29">
 </head>
 <body><div class="shell">
