@@ -1241,6 +1241,34 @@
 }
 @media(prefers-reduced-motion:reduce){#pocket .mini-window .mini-tools button[data-mtool]{transition:none}}
 
+
+/* V38 — readable XL AUTO search and results, without changing the desktop frame. */
+#pocket #extraSearch{font-size:15px;line-height:1.35;min-height:37px;padding:7px 10px;box-sizing:border-box}
+#pocket #extraRun{font-size:13px;min-height:37px;padding:6px 12px}
+#pocket :is(.extra-mini,#pwork):has(#extraSearch) .toolhead h3{font-size:18px}
+#pocket .extra-selected-head .label,#pocket .extra-matches-panel .label{font-size:12px;font-weight:700}
+#pocket .extra-selected-count,#pocket #extraCount,#pocket .extra-search-meta{font-size:11px}
+#pocket :is(.extra-mini,#pwork) .extra-details>div span{font-size:12px;line-height:1.15}
+#pocket :is(.extra-mini,#pwork) .extra-details>div b{font-size:15px;line-height:1.25}
+#pocket .excel-layout .mini-window.extra-mini .extra-details>div span{font-size:11px;line-height:1.15;margin-bottom:2px}
+#pocket .excel-layout .mini-window.extra-mini .extra-details>div b{font-size:14px;line-height:1.25;font-weight:700}
+#pocket .excel-layout .mini-window.extra-mini .extra-details .extra-company b{font-size:16px}
+#pocket .excel-layout .mini-window.extra-mini .extra-details>div{padding:5px 8px}
+#pocket .extra-results .extra-match span{font-size:13px;line-height:1.25}
+#pocket .extra-results .extra-match small{font-size:11px}
+#pocket .excel-layout .mini-window.extra-mini .extra-match{min-height:30px;padding:4px 7px}
+#pocket .excel-layout .mini-window.extra-mini .extra-results{max-height:112px;gap:3px}
+#pocket .excel-layout .mini-window.extra-mini .source-strip{font-size:11px;padding:4px 6px}
+#pocket .excel-layout>.mini-window.extra-mini .mini-content{gap:4px;padding:6px 9px}
+@media(min-width:701px) and (max-height:780px){
+ #pocket .excel-layout .mini-window.extra-mini .extra-details>div{padding:4px 7px}
+ #pocket .excel-layout .mini-window.extra-mini .extra-details>div b{font-size:13px}
+ #pocket .excel-layout .mini-window.extra-mini .extra-details .extra-company b{font-size:15px}
+ #pocket .excel-layout .mini-window.extra-mini .extra-details>div span{font-size:10px}
+ #pocket .excel-layout .mini-window.extra-mini .extra-match{min-height:28px}
+ #pocket .excel-layout .mini-window.extra-mini .extra-results{max-height:96px}
+}
+
 </style><style>
 /* V21 — Nissan: training slide only. Stable dark desktop shell, role accents and presentation-size Hebrew type. */
 .training-slide{padding:clamp(14px,2.5vh,32px) clamp(18px,5vw,82px)!important;gap:14px}
@@ -2458,7 +2486,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,35):ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={all:'כלל המרכז',l1:'רמה 1',l2:'רמה 2 · מומחים',manager:'מנהלי צוותים',senior:'גורמים בכירים'};
 const commands=[['Cisco','מצב ממשקים','show ip interface brief'],['Juniper','מצב ממשקים מקוצר','show interfaces terse'],['FortiGate','ממשקים פיזיים','get system interface physical'],['Cisco','טבלת ניתוב','show ip route'],['Juniper','נתיבי ניתוב','show route'],['Cisco','בדיקת VLAN','show vlan brief'],['Juniper','מידע על גרסה','show version'],['FortiGate','מצב מערכת','get system status'],['Cisco','כתובות MAC','show mac address-table']];
-const copied=[];let note='בדיקת קישוריות\nתיעוד הממצאים והמשך טיפול';const chats=Object.fromEntries(Object.keys(names).map(k=>[k,[]]));
+const copied=[];let note='בדיקת קישוריות בוצעה.\nלהמשך: איתור פרטי הקו.';const chats=Object.fromEntries(Object.keys(names).map(k=>[k,[]]));
 function line(id,n){[...$(id).children].forEach((e,i)=>e.classList.toggle('on',i<n))}
 function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1800)}
 function hidePointer(id){$(id)?.classList.remove('show','click');document.querySelectorAll('.demo-highlight').forEach(e=>e.classList.remove('demo-highlight'))}
@@ -2527,7 +2555,7 @@ function renderMini(tool,preview=false,sample=false){const before=miniMode&&tool
 $('miniToggle').onclick=()=>setMini(!miniMode,true);$('miniExpand').onclick=()=>setMini(false,true);document.querySelectorAll('[data-mtool]').forEach(b=>b.onclick=()=>{cancelP();renderMini(b.dataset.mtool,false,true)});
 async function typeInto(el,value,valid,render){el.value='';for(const ch of value){if(!valid())return false;el.value+=ch;render?.(el.value);await sleep(46)}return valid()}
 async function runPocket(){cancelP();const token=pRun,ok=()=>token===pRun&&current===3,wait=async ms=>{await sleep(ms);return ok()},tab=async t=>{if(!await point('ppointer',document.querySelector('[data-tab="'+t+'"]'),ok))return false;pocketTab(t);if(!reduce)$('pwork').animate?.([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'ease-out'});return wait(260)},mtab=async t=>{if(!await point('ppointer',document.querySelector('[data-mtool="'+t+'"]'),ok))return false;renderMini(t);return wait(480)};$('pplay').textContent='■ עצור';line('ptimeline',0);setMini(false);extraQuery='';extraMode='Database';miniQuery='';miniCIDR='192.0.2.18/27';miniTool='commands';$('miniTerminal').textContent='';$('terminalResult').textContent='';pocketTab('commands');$('pstep').textContent='01 / COMMAND SEARCHER · חיפוש פקודה';if(!await wait(1600))return;if(!await point('ppointer',$('psearch'),ok))return;if(!await typeInto($('psearch'),'show interfaces terse',ok))return;if(!await wait(350))return;renderCommands($('psearch').value);line('ptimeline',1);if(!await wait(1100))return;$('pstep').textContent='02 / תוצאה ממוקדת והעתקה';if(!await point('ppointer',$('cmdlist').querySelector('[data-copy]'),ok))return;copyCommand('show interfaces terse',false);line('ptimeline',2);if(!await wait(900))return;$('pstep').textContent='03 / מחשבון רשת מפורט';if(!await tab('subnet'))return;if(!await point('ppointer',$('cidr'),ok))return;if(!await typeInto($('cidr'),'192.0.2.18/27',ok))return;if(!await wait(300))return;if(!await point('ppointer',$('calcRun'),ok))return;subnetPending('calcresult',true);if(!await wait(550))return;renderCalc();line('ptimeline',3);if(!await wait(2400))return;$('pstep').textContent='04 / מעבר ל־Mini Mode';if(!await point('ppointer',$('miniToggle'),ok))return;hidePointer('ppointer');miniTool='notes';setMini(true);line('ptimeline',4);$('pstep').textContent='05 / Notes · תיעוד קצר תוך כדי שיחה';if(!await wait(1200))return;
- $('noteSaved').textContent='● עריכת פתק';if(!await point('ppointer',$('note'),ok))return;if(!await typeInto($('note'),'פנייה #1042\nבדיקת קישוריות בוצעה.\nלהמשך: איתור פרטי הקו.',ok,v=>note=v))return;
+ $('noteSaved').textContent='● עריכת פתק';if(!await point('ppointer',$('note'),ok))return;if(!await typeInto($('note'),'בדיקת קישוריות בוצעה.\nלהמשך: איתור פרטי הקו.',ok,v=>note=v))return;
  if(!await point('ppointer',$('saveNote'),ok))return;$('noteSaved').textContent='✓ נשמר מקומית';line('ptimeline',5);if(!await wait(1600))return;
  $('pstep').textContent='06 / XL AUTO · פתיחת Excel לצד Pocket';if(!await point('ppointer',document.querySelector('[data-mtool="extra"]'),ok))return;renderMini('extra',true);hidePointer('ppointer');if(!await wait(1400))return;$('miniScene').classList.remove('excel-launch');if(!await wait(1250))return;line('ptimeline',6);
  for(let i=0;i<extraSearchCases.length;i++){
